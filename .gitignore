@@ -74,3 +74,11 @@ models/
 !data/README.md
 !data/data_dictionary.*
 !data/examples/
+
+# --- Music Explorer build outputs (regenerable; published via GitHub Releases / Pages) ---
+data/served/
+data/releases/
+web/public/data/
+web/test-results/
+web/playwright-report/
+site/
