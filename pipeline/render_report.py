@@ -137,7 +137,7 @@ def tokens() -> dict:
     T["bundle_text"] = (f"{n(b['records'])} entries as {n(b['files'])} static files ({b['bytes'] / 1e6:,.0f} MB)") if b else "see the Findings page"
     runs = perf.get("runs") or []
     live = next((r for r in runs if "Pages" in r["label"]), runs[-1] if runs else None)
-    T["latency_text"] = (f"Measured in Chrome against the {live['label'].lower()} ({live['queries']} searches, {live['sets']} favorite sets, {live['measuredUtc'][:10]}): "
+    T["latency_text"] = (f"Measured in Chrome against the {live['label'] if live['label'].startswith('GitHub') else live['label'][0].lower() + live['label'][1:]} ({live['queries']} searches, {live['sets']} favorite sets, {live['measuredUtc'][:10]}): "
                          f"search median {n(live['searchMedianMs'])} ms (including the 120 ms pause after typing); recommendations median {n(live['recColdMedianMs'])} ms the first time and "
                          f"{n(live['recWarmMedianMs'])} ms when repeated.") if live else "Latency is reported on the Findings page."
     if ev1:

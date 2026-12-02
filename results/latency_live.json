@@ -1,0 +1,167 @@
+{
+ "measuredUtc": "2026-12-02T16:52:35.690Z",
+ "baseUrl": "https://shirinalapati.github.io/Music_Explorer_Lab/",
+ "environment": {
+  "browser": "Chrome 158.0.8127.89 (Playwright)",
+  "os": "Darwin 23.1.0 arm64",
+  "cpu": "Apple M3 Pro",
+  "cores": 11,
+  "server": "GitHub Pages over the internet"
+ },
+ "servedRecords": 792179,
+ "search": {
+  "queries": 10,
+  "firstMs": 793,
+  "medianMs": 288.5,
+  "maxMs": 793,
+  "runs": [
+   {
+    "query": "one more time daft",
+    "ms": 793
+   },
+   {
+    "query": "jolene",
+    "ms": 286
+   },
+   {
+    "query": "midnight city m83",
+    "ms": 287
+   },
+   {
+    "query": "take five",
+    "ms": 789
+   },
+   {
+    "query": "billie eilish birds",
+    "ms": 292
+   },
+   {
+    "query": "smells like teen",
+    "ms": 289
+   },
+   {
+    "query": "ring of fire johnny",
+    "ms": 288
+   },
+   {
+    "query": "levels avicii",
+    "ms": 292
+   },
+   {
+    "query": "so what miles",
+    "ms": 287
+   },
+   {
+    "query": "blinding lights",
+    "ms": 287
+   }
+  ]
+ },
+ "recommend": {
+  "sets": 5,
+  "coldMedianMs": 673,
+  "warmMedianMs": 36,
+  "coldMaxMs": 1002,
+  "resultsPerRun": [
+   10,
+   10,
+   10,
+   10,
+   10
+  ],
+  "cold": [
+   {
+    "seeds": [
+     37538,
+     595427,
+     556934
+    ],
+    "ms": 560,
+    "n": 10
+   },
+   {
+    "seeds": [
+     151282,
+     79734,
+     4886
+    ],
+    "ms": 491,
+    "n": 10
+   },
+   {
+    "seeds": [
+     103000,
+     103250,
+     103499
+    ],
+    "ms": 673,
+    "n": 10
+   },
+   {
+    "seeds": [
+     324500,
+     324750,
+     324999
+    ],
+    "ms": 1002,
+    "n": 10
+   },
+   {
+    "seeds": [
+     610000,
+     610251,
+     610499
+    ],
+    "ms": 877,
+    "n": 10
+   }
+  ],
+  "warm": [
+   {
+    "seeds": [
+     37538,
+     595427,
+     556934
+    ],
+    "ms": 28,
+    "n": 10
+   },
+   {
+    "seeds": [
+     151282,
+     79734,
+     4886
+    ],
+    "ms": 37,
+    "n": 10
+   },
+   {
+    "seeds": [
+     103000,
+     103250,
+     103499
+    ],
+    "ms": 46,
+    "n": 10
+   },
+   {
+    "seeds": [
+     324500,
+     324750,
+     324999
+    ],
+    "ms": 36,
+    "n": 10
+   },
+   {
+    "seeds": [
+     610000,
+     610251,
+     610499
+    ],
+    "ms": 33,
+    "n": 10
+   }
+  ]
+ }
+}

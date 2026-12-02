@@ -4127,6 +4127,19 @@
     "recColdMedianMs": 212,
     "recColdMaxMs": 216,
     "recWarmMedianMs": 28
+   },
+   {
+    "label": "GitHub Pages deployment",
+    "measuredUtc": "2026-12-02T16:52:35.690Z",
+    "environment": "Chrome 158.0.8127.89 (Playwright) on Darwin 23.1.0 arm64, Apple M3 Pro (11 cores)",
+    "server": "GitHub Pages over the internet",
+    "queries": 10,
+    "searchMedianMs": 288,
+    "searchMaxMs": 793,
+    "sets": 5,
+    "recColdMedianMs": 673,
+    "recColdMaxMs": 1002,
+    "recWarmMedianMs": 36
    }
   ]
  }

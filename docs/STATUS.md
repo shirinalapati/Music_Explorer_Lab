@@ -2,6 +2,17 @@
 
 Living checkpoint file so work can resume in a new session. Newest entries first.
 
+## 2026-12-02 08:55 — deployed and verified signed out
+- Pushed main (02c9906..d68acbc, fast-forward). GitHub Pages serves gh-pages from https://shirinalapati.github.io/Music_Explorer_Lab/
+  (build.json reports the deployed main commit). Release `data-v1` holds the site data tarball, the cleaned CSV, their
+  SHA-256 files and SOURCES.json; download URLs and checksums verified without signing in.
+- Playwright 19/19 against the live site (`E2E_BASE_URL=https://shirinalapati.github.io/Music_Explorer_Lab/`).
+- Fresh clone: all 29 README repository links resolve; `bash scripts/quickstart.sh` downloaded the bundle, verified its checksum,
+  installed and built (its final serve step only failed because port 4173 was busy); that build passed 19/19 on another port.
+- Live latency (results/latency_live.json): search median 288 ms, recommendations 673 ms first time / 36 ms repeated.
+- Outstanding human steps: peer usability sessions (docs/usability/), rehearsal, presenting on Thursday, December 3, 2026,
+  and submitting the report on Canvas.
+
 ## 2026-12-02 08:50 — app verified, report and slides printed (resumable checkpoint)
 - FIXED (app): clicking "Find similar songs" after typing favorites froze Discover in an infinite render loop
   (URL → state → URL; parsing the URL always produced a new seeds array). The store now ignores no-op updates

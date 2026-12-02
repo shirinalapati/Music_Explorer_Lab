@@ -200,6 +200,7 @@ The recommendations above are what the pipeline's Python port of the ranking ret
 | Where | Environment | Search median (max) | Recommend, first (max) | Recommend, repeated | Test size | Measured |
 |---|---|---|---|---|---|---|
 | Local production build (vite preview) | Chrome 158.0.8127.89 (Playwright) on Darwin 23.1.0 arm64, Apple M3 Pro (11 cores) | 182 ms (184 ms) | 212 ms (216 ms) | 28 ms | 10 searches, 5 favorite sets | 2026-12-02 10:44 UTC |
+| GitHub Pages deployment | Chrome 158.0.8127.89 (Playwright) on Darwin 23.1.0 arm64, Apple M3 Pro (11 cores) | 288 ms (793 ms) | 673 ms (1,002 ms) | 36 ms | 10 searches, 5 favorite sets | 2026-12-02 16:52 UTC |
 
 Times run from the click (or the last keystroke) to visible results in a real browser, including downloading the needed files. Search time includes the 120 ms pause the search box waits after the last keystroke. "First" is a fresh browser profile; "repeated" is the same request again with the files cached.
 
