@@ -7,10 +7,11 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p . && vite build",
+    "build": "tsc --noEmit -p . && vite build && node scripts/postbuild.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "demo": "vite preview --port 4173 --strictPort --open /#/presentation"
   },
   "dependencies": {
     "plotly.js-cartesian-dist-min": "^4.3.1",

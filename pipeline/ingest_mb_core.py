@@ -17,6 +17,8 @@ Outputs (data/interim/):
   mb_genre.parquet, mb_genre_alias.parquet
   mb_dump_meta.json               TIMESTAMP, SCHEMA_SEQUENCE, row counts
 """
+import json
+import os
 import sys
 import tarfile
 import time
@@ -157,70 +159,158 @@ H = {
                                 lambda p: (int(p[1]), unesc(p[2]))),
 }
 
-# In-memory tables for the release-info computation
+# ------------------------------------------------------------------ release info and listening links
+# The release tables are read in a second pass, after `build_catalog.py --scan-only` has written the
+# catalog universe (data/interim/universe_ids.npy). Tables arrive in alphabetical order: l_recording_url,
+# link, link_type, medium, release*, track, url. Every lookup is a dense id-indexed numpy array, and track
+# rows are aggregated per universe recording as they stream past, so nothing the size of the track table
+# (59M rows) is ever held in memory.
 MEM: dict = {}
+WANT_IDS = None  # sorted int32 recording ids of the catalog universe
+CORE_TABLES = {"recording", "recording_gid_redirect", "artist_credit", "artist_credit_name", "artist", "artist_alias",
+               "isrc", "genre", "genre_alias"}
+RELEASE_TABLES = {"l_recording_url", "link", "link_type", "medium", "release", "release_country", "release_unknown_country",
+                  "release_group", "release_group_primary_type", "release_group_secondary_type",
+                  "release_group_secondary_type_join", "release_status", "track", "url"}
+URL_TYPES = {"free streaming", "streaming", "download for free"}  # recording-url relationship types the app links to
 
 
-def h_track(f, meta):
-    rec = np.empty(80_000_000, dtype=np.int32)
-    med = np.empty(80_000_000, dtype=np.int32)
-    n = 0
+class Dense:
+    """Growable id-indexed array; ids outside the array read as `fill`."""
+
+    def __init__(self, fill, dtype):
+        self.fill = fill
+        self.a = np.full(1 << 20, fill, dtype)
+
+    def _grow(self, n):
+        if n > len(self.a):
+            b = np.full(max(n, 2 * len(self.a)), self.fill, self.a.dtype)
+            b[: len(self.a)] = self.a
+            self.a = b
+
+    def put(self, ids, vals):
+        if len(ids):
+            self._grow(int(ids.max()) + 1)
+            self.a[ids] = vals
+
+    def put_min(self, ids, vals):
+        if len(ids):
+            self._grow(int(ids.max()) + 1)
+            np.minimum.at(self.a, ids, vals)
+
+    def get(self, ids):
+        out = np.full(len(ids), self.fill, self.a.dtype)
+        ok = (ids >= 0) & (ids < len(self.a))
+        out[ok] = self.a[ids[ok]]
+        return out
+
+
+def int_chunks(f, cols, maxsplit, chunk=1_000_000):
+    """Parse integer columns of a COPY stream into numpy int64 chunks (NULL -> -1)."""
+    bufs = [[] for _ in cols]
     for line in f:
-        p = line.split(b"\t", 4)
-        if n >= len(rec):
-            rec = np.resize(rec, len(rec) * 2); med = np.resize(med, len(med) * 2)
-        rec[n] = int(p[2]); med[n] = int(p[3]); n += 1
-    MEM["track_rec"], MEM["track_med"] = rec[:n].copy(), med[:n].copy()
-    meta["rows"]["track"] = n
+        p = line.split(b"\t", maxsplit)
+        for b, i in zip(bufs, cols):
+            v = p[i]
+            b.append(-1 if v == NULL else int(v))
+        if len(bufs[0]) >= chunk:
+            yield [np.array(b, np.int64) for b in bufs]
+            bufs = [[] for _ in cols]
+    if bufs[0]:
+        yield [np.array(b, np.int64) for b in bufs]
+
+
+def want_pos(rec: np.ndarray) -> np.ndarray:
+    """Position of each recording id in the universe, or -1."""
+    pos = np.minimum(np.searchsorted(WANT_IDS, rec), len(WANT_IDS) - 1)
+    return np.where(WANT_IDS[pos] == rec, pos, -1)
+
+
+def h_l_recording_url(f, meta):
+    L, E0, E1, n = [], [], [], 0
+    for link, e0, e1 in int_chunks(f, (1, 2, 3), 4):
+        n += len(link)
+        k = want_pos(e0) >= 0
+        L.append(link[k]); E0.append(e0[k]); E1.append(e1[k])
+    MEM["l_recording_url"] = tuple(np.concatenate(x) if x else np.zeros(0, np.int64) for x in (L, E0, E1))
+    meta["rows"]["l_recording_url"] = n
+    meta["rows"]["l_recording_url_universe"] = len(MEM["l_recording_url"][0])
+
+
+def h_link(f, meta):
+    d, n = Dense(-1, np.int32), 0
+    for ids, lt in int_chunks(f, (0, 1), 2):
+        d.put(ids, lt); n += len(ids)
+    MEM["link2lt"] = d
+    meta["rows"]["link"] = n
+
+
+def h_link_type(f, meta):
+    d = {}
+    for line in f:
+        p = line.rstrip(b"\n").split(b"\t")
+        d[int(p[0])] = (p[4].decode(), p[5].decode(), unesc(p[6]))  # entity_type0, entity_type1, name
+    MEM["link_type"] = d
+    meta["rows"]["link_type"] = len(d)
 
 
 def h_medium(f, meta):
-    ids, rel, fmt = [], [], []
-    for line in f:
-        p = line.split(b"\t", 4)
-        ids.append(int(p[0])); rel.append(int(p[1])); fmt.append(toint(p[3]))
-    MEM["medium"] = (np.array(ids, np.int32), np.array(rel, np.int32), np.array(fmt, np.int32))
-    meta["rows"]["medium"] = len(ids)
+    d, n = Dense(-1, np.int32), 0
+    for ids, rel in int_chunks(f, (0, 1), 2):
+        d.put(ids, rel); n += len(ids)
+    MEM["med2rel"] = d
+    meta["rows"]["medium"] = n
 
 
 def h_release(f, meta):
-    ids, rg, status, names = [], [], [], []
+    rg, st = Dense(-1, np.int32), Dense(-1, np.int16)
+    id_parts, name_parts = [], []
+    ids, names, rgs, sts = [], [], [], []
+
+    def flush():
+        a = np.array(ids, np.int64)
+        rg.put(a, np.array(rgs, np.int32)); st.put(a, np.array(sts, np.int16))
+        id_parts.append(a); name_parts.append(pa.array(names, pa.string()))
+        for lst in (ids, names, rgs, sts):
+            lst.clear()
+
     for line in f:
-        p = line.split(b"\t", 7)
-        ids.append(int(p[0])); names.append(unesc(p[2])); rg.append(int(p[4])); status.append(toint(p[5]))
-    MEM["release"] = (np.array(ids, np.int32), np.array(rg, np.int32), np.array(status, np.int16), names)
-    meta["rows"]["release"] = len(ids)
+        p = line.split(b"\t", 6)
+        ids.append(int(p[0])); names.append(unesc(p[2])); rgs.append(int(p[4])); sts.append(toint(p[5]))
+        if len(ids) >= CHUNK:
+            flush()
+    if ids:
+        flush()
+    MEM["rel2rg"], MEM["rel2status"] = rg, st
+    MEM["rel_names"] = (np.concatenate(id_parts), pa.chunked_array(name_parts, pa.string()))
+    meta["rows"]["release"] = len(MEM["rel_names"][0])
 
 
-def h_release_dates(key):
+def h_release_dates(key, col, maxsplit):
     def handler(f, meta):
-        ids, years = [], []
-        for line in f:
-            p = line.rstrip(b"\n").split(b"\t")
-            y = p[2] if key == "release_country" else p[1]
-            if y != NULL:
-                ids.append(int(p[0])); years.append(int(y))
-        MEM[key] = (np.array(ids, np.int32), np.array(years, np.int16))
-        meta["rows"][key] = len(ids)
+        d = MEM.setdefault("rel_year", Dense(9999, np.int16))  # 9999 = no known date
+        n = 0
+        for rel, yr in int_chunks(f, (0, col), maxsplit):
+            ok = yr > 0
+            d.put_min(rel[ok], yr[ok].astype(np.int16)); n += int(ok.sum())
+        meta["rows"][key] = n
     return handler
 
 
 def h_release_group(f, meta):
-    ids, ptype = [], []
-    for line in f:
-        p = line.split(b"\t", 6)
-        ids.append(int(p[0])); ptype.append(toint(p[4]))
-    MEM["release_group"] = (np.array(ids, np.int32), np.array(ptype, np.int16))
-    meta["rows"]["release_group"] = len(ids)
+    d, n = Dense(-1, np.int16), 0
+    for ids, pt in int_chunks(f, (0, 4), 5):
+        d.put(ids, pt.astype(np.int16)); n += len(ids)
+    MEM["rg2ptype"] = d
+    meta["rows"]["release_group"] = n
 
 
 def h_rg_sec_join(f, meta):
     rg, st = [], []
-    for line in f:
-        p = line.split(b"\t", 3)
-        rg.append(int(p[0])); st.append(int(p[1]))
-    MEM["rg_sec"] = (np.array(rg, np.int32), np.array(st, np.int16))
-    meta["rows"]["release_group_secondary_type_join"] = len(rg)
+    for a, b in int_chunks(f, (0, 1), 2):
+        rg.append(a); st.append(b)
+    MEM["rg_sec"] = (np.concatenate(rg), np.concatenate(st)) if rg else (np.zeros(0, np.int64), np.zeros(0, np.int64))
+    meta["rows"]["release_group_secondary_type_join"] = len(MEM["rg_sec"][0])
 
 
 def h_lookup(key):
@@ -234,181 +324,183 @@ def h_lookup(key):
     return handler
 
 
-def h_link_type(f, meta):
-    d = {}
-    for line in f:
-        p = line.rstrip(b"\n").split(b"\t")
-        d[int(p[0])] = (p[4].decode(), p[5].decode(), unesc(p[6]))  # entity_type0, entity_type1, name
-    MEM["link_type"] = d
-    meta["rows"]["link_type"] = len(d)
+SEC_FLAGS = {"Compilation": 1, "Live": 2, "Soundtrack": 4, "Remix": 8, "DJ-mix": 16, "Mixtape/Street": 32,
+             "Demo": 64, "Spokenword": 128, "Interview": 256, "Audiobook": 512, "Audio drama": 1024, "Field recording": 2048}
 
 
-def h_link(f, meta):
-    ids, lt = [], []
-    for line in f:
-        p = line.split(b"\t", 2)
-        ids.append(int(p[0])); lt.append(int(p[1]))
-    MEM["link"] = (np.array(ids, np.int32), np.array(lt, np.int32))
-    meta["rows"]["link"] = len(ids)
+def release_context():
+    """Type ids and per-release-group secondary-type flags, built once every release table has been read."""
+    if "ctx" in MEM:
+        return MEM["ctx"]
+    missing = [k for k in ("med2rel", "rel2rg", "rel2status", "rel_year", "rg2ptype") if k not in MEM]
+    if missing:
+        raise RuntimeError(f"track table arrived before {missing}; cannot compute release info")
+    pnames, snames = MEM.get("rg_primary_type", {}), MEM.get("release_status", {})
+    sec_names = MEM.get("rg_secondary_type", {})
+    flags = Dense(0, np.int32)
+    flags._grow(len(MEM["rg2ptype"].a))
+    s_rg, s_type = MEM.get("rg_sec", (np.zeros(0, np.int64), np.zeros(0, np.int64)))
+    if len(s_rg):
+        fl = np.array([SEC_FLAGS.get(sec_names.get(t, ""), 4096) for t in range(int(s_type.max()) + 1)], np.int32)
+        flags._grow(int(s_rg.max()) + 1)
+        np.bitwise_or.at(flags.a, s_rg, fl[s_type])
+    ctx = {"album": next((k for k, v in pnames.items() if v == "Album"), 1),
+           "single": next((k for k, v in pnames.items() if v == "Single"), 2),
+           "ep": next((k for k, v in pnames.items() if v == "EP"), 3),
+           "official": next((k for k, v in snames.items() if v == "Official"), 1),
+           "bootleg": next((k for k, v in snames.items() if v == "Bootleg"), 3),
+           "rg_flags": flags}
+    MEM["ctx"] = ctx
+    return ctx
 
 
-def h_l_recording_url(f, meta):
-    link, e0, e1 = [], [], []
-    for line in f:
-        p = line.split(b"\t", 4)
-        link.append(int(p[1])); e0.append(int(p[2])); e1.append(int(p[3]))
-    MEM["l_recording_url"] = (np.array(link, np.int32), np.array(e0, np.int32), np.array(e1, np.int32))
-    meta["rows"]["l_recording_url"] = len(link)
+REL_BITS = 40  # representative key = priority << 56 | year << 40 | release id (min wins)
+
+
+def h_track(f, meta):
+    n_u = len(WANT_IDS)
+    agg = {"min_year": np.full(n_u, 9999, np.int16), "count": np.zeros(n_u, np.int32), "f_or": np.zeros(n_u, np.int32),
+           "f_and": np.full(n_u, -1, np.int32), "album": np.zeros(n_u, np.int8),
+           "best": np.full(n_u, np.iinfo(np.int64).max, np.int64)}
+    ctx, n, kept = None, 0, 0
+    for rec, med in int_chunks(f, (2, 3), 4):
+        ctx = ctx or release_context()
+        n += len(rec)
+        pos = want_pos(rec)
+        k = pos >= 0
+        pos, rel = pos[k], MEM["med2rel"].get(med[k]).astype(np.int64)
+        k = rel >= 0
+        pos, rel = pos[k], rel[k]
+        kept += len(pos)
+        year = MEM["rel_year"].get(rel)
+        rg = MEM["rel2rg"].get(rel).astype(np.int64)
+        ptype = MEM["rg2ptype"].get(rg)
+        flags = ctx["rg_flags"].get(rg)
+        status = MEM["rel2status"].get(rel)
+        clean, off = flags == 0, status == ctx["official"]
+        prio = np.full(len(pos), 5, np.int64)  # lower = better representative release
+        prio[off] = 3
+        prio[(ptype == ctx["single"]) & clean & off] = 2
+        prio[(ptype == ctx["ep"]) & clean & off] = 1
+        prio[(ptype == ctx["album"]) & clean & off] = 0
+        prio[status == ctx["bootleg"]] = 6
+        np.minimum.at(agg["best"], pos, (prio << 56) | (year.astype(np.int64) << REL_BITS) | rel)
+        np.minimum.at(agg["min_year"], pos, year)
+        np.add.at(agg["count"], pos, 1)
+        np.bitwise_or.at(agg["f_or"], pos, flags)
+        np.bitwise_and.at(agg["f_and"], pos, flags)
+        np.maximum.at(agg["album"], pos, ((ptype == ctx["album"]) & clean).astype(np.int8))
+    MEM["agg"] = agg
+    meta["rows"]["track"] = n
+    meta["rows"]["track_universe"] = kept
 
 
 def h_url(f, meta):
-    if "l_recording_url" not in MEM:
-        log("WARNING: url table arrived before l_recording_url; skipping url extraction")
+    if "l_recording_url" not in MEM or "link2lt" not in MEM or "link_type" not in MEM:
+        log("WARNING: url table arrived before the relationship tables; skipping url extraction")
         for _ in f:
             pass
         return
-    want = np.unique(MEM["l_recording_url"][2])
-    ids, urls = [], []
-    n = 0
+    link, e0, e1 = MEM["l_recording_url"]
+    lt = MEM["link2lt"].get(link)
+    ok_types = {k for k, (t0, t1, name) in MEM["link_type"].items() if t0 == "recording" and t1 == "url" and name in URL_TYPES}
+    k = np.isin(lt, list(ok_types))
+    MEM["l_recording_url"] = (link[k], e0[k], e1[k])
+    # A Python set: a per-line np.searchsorted with a Python int copies the whole array each call.
+    want = set(np.unique(e1[k]).tolist())
+    ids, urls, n = [], [], 0
     for line in f:
         n += 1
         p = line.split(b"\t", 3)
         uid = int(p[0])
-        j = np.searchsorted(want, uid)
-        if j < len(want) and want[j] == uid:
+        if uid in want:
             ids.append(uid); urls.append(unesc(p[2]))
-    MEM["url"] = (np.array(ids, np.int32), urls)
+    MEM["url"] = (np.array(ids, np.int64), urls)
     meta["rows"]["url_scanned"] = n
     meta["rows"]["url_kept"] = len(ids)
 
 
 H.update({
     "track": h_track, "medium": h_medium, "release": h_release,
-    "release_country": h_release_dates("release_country"),
-    "release_unknown_country": h_release_dates("release_unknown_country"),
+    "release_country": h_release_dates("release_country", 2, 3),
+    "release_unknown_country": h_release_dates("release_unknown_country", 1, 2),
     "release_group": h_release_group,
     "release_group_secondary_type_join": h_rg_sec_join,
     "release_group_secondary_type": h_lookup("rg_secondary_type"),
     "release_group_primary_type": h_lookup("rg_primary_type"),
     "release_status": h_lookup("release_status"),
-    "medium_format": h_lookup("medium_format"),
     "link_type": h_link_type, "link": h_link, "l_recording_url": h_l_recording_url, "url": h_url,
 })
 
-SEC_FLAGS = {"Compilation": 1, "Live": 2, "Soundtrack": 4, "Remix": 8, "DJ-mix": 16, "Mixtape/Street": 32,
-             "Demo": 64, "Spokenword": 128, "Interview": 256, "Audiobook": 512, "Audio drama": 1024, "Field recording": 2048}
-
-
-def dense(ids, vals, fill, dtype):
-    arr = np.full(int(ids.max()) + 1 if len(ids) else 1, fill, dtype=dtype)
-    arr[ids] = vals
-    return arr
-
 
 def build_release_info(meta):
-    log("computing per-recording release info")
-    rec, med = MEM["track_rec"], MEM["track_med"]
-    m_ids, m_rel, _ = MEM["medium"]
-    r_ids, r_rg, r_status, r_names = MEM["release"]
-    med2rel = dense(m_ids, m_rel, -1, np.int32)
-    rel = med2rel[med]
-    # earliest known year per release (any country)
-    years = []
-    for key in ("release_country", "release_unknown_country"):
-        if key in MEM:
-            years.append(MEM[key])
-    ry_ids = np.concatenate([y[0] for y in years]); ry = np.concatenate([y[1] for y in years])
-    order = np.lexsort((ry, ry_ids))
-    ry_ids, ry = ry_ids[order], ry[order]
-    first = np.r_[True, ry_ids[1:] != ry_ids[:-1]]
-    rel_year = np.zeros(int(max(r_ids.max(), ry_ids.max() if len(ry_ids) else 0)) + 1, dtype=np.int16)
-    rel_year[ry_ids[first]] = ry[first]
-    rel2rg = dense(r_ids, r_rg, -1, np.int32)
-    rel2status = dense(r_ids, r_status, -1, np.int16)
-    g_ids, g_ptype = MEM["release_group"]
-    rg2ptype = dense(g_ids, g_ptype, -1, np.int16)
-    sec_names = MEM.get("rg_secondary_type", {})
-    rg_flags = np.zeros(len(rg2ptype), dtype=np.int32)
-    if "rg_sec" in MEM:
-        s_rg, s_type = MEM["rg_sec"]
-        fl = np.array([SEC_FLAGS.get(sec_names.get(int(t), ""), 4096) for t in range(int(s_type.max()) + 1)], np.int32)
-        np.bitwise_or.at(rg_flags, s_rg, fl[s_type])
-    ok = rel >= 0
-    rec, rel = rec[ok], rel[ok]
-    year = rel_year[rel]
-    rg = rel2rg[rel]
-    ptype = rg2ptype[rg]
-    flags = rg_flags[rg]
-    status = rel2status[rel]
-    pnames = MEM.get("rg_primary_type", {})
-    album_id = next((k for k, v in pnames.items() if v == "Album"), 1)
-    single_id = next((k for k, v in pnames.items() if v == "Single"), 2)
-    ep_id = next((k for k, v in pnames.items() if v == "EP"), 3)
-    snames = MEM.get("release_status", {})
-    official_id = next((k for k, v in snames.items() if v == "Official"), 1)
-    bootleg_id = next((k for k, v in snames.items() if v == "Bootleg"), 3)
-    # priority for representative release (lower is better)
-    prio = np.full(len(rec), 5, np.int8)
-    clean = flags == 0
-    prio[(ptype == album_id) & clean & (status == official_id)] = 0
-    prio[(ptype == ep_id) & clean & (status == official_id) & (prio > 1)] = 1
-    prio[(ptype == single_id) & clean & (status == official_id) & (prio > 2)] = 2
-    prio[(status == official_id) & (prio > 3)] = 3
-    prio[(status == bootleg_id)] = 6
-    yr_sort = np.where(year > 0, year, 9999).astype(np.int16)
-    order = np.lexsort((yr_sort, prio, rec))
-    rec_s = rec[order]
-    first = np.r_[True, rec_s[1:] != rec_s[:-1]]
-    starts = np.flatnonzero(first)
-    counts = np.diff(np.r_[starts, len(rec_s)])
-    uniq = rec_s[starts]
-    rep_rel = rel[order][starts]
-    rep_prio = prio[order][starts]
-    # first year: min over all appearances with a known year (MusicBrainz's own definition)
-    yr_known = np.where(year > 0, year, 9999)
-    min_year = np.minimum.reduceat(yr_known[order], starts)
-    min_year = np.where(min_year == 9999, 0, min_year).astype(np.int16)
-    or_flags = np.bitwise_or.reduceat(flags[order], starts)
-    and_flags = np.bitwise_and.reduceat(np.where(flags[order] == 0, 0, flags[order]), starts)
-    any_album = np.maximum.reduceat(((ptype[order] == album_id) & (flags[order] == 0)).astype(np.int8), starts)
-    rel_name_map = {int(i): n for i, n in zip(r_ids.tolist(), r_names)}
-    rep_names = [rel_name_map.get(int(r)) for r in rep_rel.tolist()]
+    agg = MEM["agg"]
+    have = np.flatnonzero(agg["count"] > 0)
+    best = agg["best"][have]
+    rep_rel = best & ((1 << REL_BITS) - 1)
+    min_year = agg["min_year"][have]
+    rel_ids, names = MEM["rel_names"]
+    pos = Dense(-1, np.int32)
+    pos.put(rel_ids, np.arange(len(rel_ids), dtype=np.int32))
+    p = pos.get(rep_rel)
+    rep_names = names.take(pa.array(np.where(p >= 0, p, 0), mask=p < 0))
     tbl = pa.table({
-        "recording": uniq.astype(np.int32), "first_year": min_year, "appearances": counts.astype(np.int32),
-        "flags_any": or_flags.astype(np.int32), "flags_all": and_flags.astype(np.int32),
-        "on_clean_album": any_album.astype(bool), "rep_release": rep_rel.astype(np.int32),
-        "rep_release_group": rel2rg[rep_rel].astype(np.int32),
-        "rep_release_name": rep_names, "rep_priority": rep_prio.astype(np.int8)})
-    pq.write_table(tbl, INTERIM / "mb_recording_release_info.parquet", compression="zstd")
+        "recording": WANT_IDS[have].astype(np.int32),
+        "first_year": np.where(min_year == 9999, 0, min_year).astype(np.int16),  # earliest known release year, 0 = unknown
+        "appearances": agg["count"][have],
+        "flags_any": agg["f_or"][have], "flags_all": agg["f_and"][have],
+        "on_clean_album": agg["album"][have].astype(bool),
+        "rep_release": rep_rel.astype(np.int32),
+        "rep_release_group": MEM["rel2rg"].get(rep_rel).astype(np.int32),
+        "rep_release_name": rep_names,
+        "rep_priority": (best >> 56).astype(np.int8)})
+    tmp = INTERIM / "mb_recording_release_info.parquet.tmp"
+    pq.write_table(tbl, tmp, compression="zstd")
+    tmp.replace(INTERIM / "mb_recording_release_info.parquet")
     meta["rows"]["recording_release_info"] = tbl.num_rows
+    meta["universe_recordings"] = len(WANT_IDS)
     meta["secondary_type_flags"] = SEC_FLAGS
-    log(f"release info for {tbl.num_rows:,} recordings")
+    log(f"release info for {tbl.num_rows:,} of {len(WANT_IDS):,} universe recordings")
 
 
 def build_urls(meta):
-    if not all(k in MEM for k in ("l_recording_url", "link", "link_type", "url")):
-        log("url tables incomplete; skipping recording urls")
-        return
     link, e0, e1 = MEM["l_recording_url"]
-    l_ids, l_lt = MEM["link"]
-    link2lt = dense(l_ids, l_lt, -1, np.int32)
-    lt = link2lt[link]
     names = {k: v[2] for k, v in MEM["link_type"].items()}
+    lt = MEM["link2lt"].get(link)
     u_ids, u_urls = MEM["url"]
     umap = dict(zip(u_ids.tolist(), u_urls))
     rows = {"recording": [], "link_type": [], "url": []}
     for r, t, u in zip(e0.tolist(), lt.tolist(), e1.tolist()):
         url = umap.get(u)
-        if url is None:
-            continue
-        rows["recording"].append(r); rows["link_type"].append(names.get(t, str(t))); rows["url"].append(url)
-    pq.write_table(pa.table(rows), INTERIM / "mb_recording_url.parquet", compression="zstd")
-    meta["rows"]["recording_url"] = len(rows["url"])
+        if url is not None:
+            rows["recording"].append(r); rows["link_type"].append(names.get(t, str(t))); rows["url"].append(url)
+    tbl = pa.table({"recording": pa.array(rows["recording"], pa.int32()), "link_type": rows["link_type"], "url": rows["url"]})
+    pq.write_table(tbl, INTERIM / "mb_recording_url.parquet", compression="zstd")
+    meta["rows"]["recording_url"] = tbl.num_rows
     meta["recording_url_link_types"] = {n: rows["link_type"].count(n) for n in set(rows["link_type"])}
+    log(f"listening links: {tbl.num_rows:,}")
+
+
+# MB_ONLY=table1,table2 restricts a run to some tables. Release tables are only read when asked for
+# explicitly (MB_ONLY), because they need the catalog universe from `build_catalog.py --scan-only`.
+ONLY = set(t for t in os.environ.get("MB_ONLY", "").split(",") if t)
 
 
 def main():
-    meta = {"rows": {}, "members_seen": [], "started": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    global WANT_IDS
+    wanted_tables = ONLY or CORE_TABLES
+    if wanted_tables & RELEASE_TABLES:
+        up = INTERIM / "universe_ids.npy"
+        if not up.exists():
+            sys.exit("release tables need data/interim/universe_ids.npy: run `build_catalog.py --scan-only` first")
+        WANT_IDS = np.load(up).astype(np.int64)
+        assert np.all(np.diff(WANT_IDS) > 0), "universe ids must be sorted and unique"
+        log(f"universe: {len(WANT_IDS):,} recordings")
+    mpath = INTERIM / "mb_dump_meta.json"
+    meta = json.loads(mpath.read_text()) if mpath.exists() else {}
+    meta.setdefault("rows", {})
+    meta.setdefault("runs", []).append({"started": time.strftime("%Y-%m-%dT%H:%M:%S"), "tables": sorted(wanted_tables)})
+    meta["members_seen"] = []
     tf = tarfile.open(fileobj=sys.stdin.buffer, mode="r|")
     t0 = time.time()
     for m in tf:
@@ -420,15 +512,18 @@ def main():
         if name in ("TIMESTAMP", "SCHEMA_SEQUENCE", "REPLICATION_SEQUENCE"):
             meta[name] = f.read().decode().strip()
             continue
-        if name in H:
-            t1 = time.time()
-            log(f"table {name} ({m.size/1e6:,.0f} MB)")
-            H[name](f, meta)
-            log(f"  {name}: {meta['rows'].get(name, '?')} rows in {time.time()-t1:.0f}s (elapsed {time.time()-t0:.0f}s)")
-    build_release_info(meta)
-    build_urls(meta)
-    meta["seconds"] = round(time.time() - t0)
-    write_json(INTERIM / "mb_dump_meta.json", meta)
+        if name not in wanted_tables or name not in H:
+            continue
+        t1 = time.time()
+        log(f"table {name} ({m.size/1e6:,.0f} MB)")
+        H[name](f, meta)
+        log(f"  {name}: {meta['rows'].get(name, '?')} rows in {time.time()-t1:.0f}s (elapsed {time.time()-t0:.0f}s)")
+    if "agg" in MEM:
+        build_release_info(meta)
+    if "url" in MEM:
+        build_urls(meta)
+    meta["runs"][-1]["seconds"] = round(time.time() - t0)
+    write_json(mpath, meta)
     write_json(RESULTS / "audit" / "mb_core_extract.json", meta)
     log("done")
 

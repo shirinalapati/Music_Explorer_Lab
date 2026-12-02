@@ -13,7 +13,9 @@ import argparse
 import hashlib
 import json
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
@@ -26,7 +28,11 @@ def main() -> int:
     ap.add_argument("--sha-out", required=True, help="JSON file receiving size + sha256")
     ap.add_argument("--retries", type=int, default=60)
     ap.add_argument("--max-bytes", type=int, default=0, help="stop after N bytes (pilot runs)")
+    ap.add_argument("--parallel", type=int, default=1, help="fetch N ranges concurrently, emitted strictly in order")
+    ap.add_argument("--chunk-mb", type=int, default=16)
     args = ap.parse_args()
+    if args.parallel > 1 and not args.max_bytes:
+        return parallel_fetch(args)
 
     out = sys.stdout.buffer
     sha = hashlib.sha256()
@@ -91,6 +97,78 @@ def main() -> int:
         "seconds": round(time.time() - started, 1),
         "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+    with open(args.sha_out, "w") as fh:
+        json.dump(info, fh, indent=2)
+    sys.stderr.write(f"[fetch] done {json.dumps(info)}\n")
+    return 0
+
+
+def parallel_fetch(args) -> int:
+    """Ordered parallel download: N worker threads fetch fixed-size byte ranges; the main thread
+    writes them to stdout strictly in order (bounded window), hashing as it goes."""
+    out = sys.stdout.buffer
+    started = time.time()
+    local = threading.local()
+    ua = "music-explorer-student-build/1.0 (bulk dump download)"
+
+    def sess():
+        if not hasattr(local, "s"):
+            local.s = requests.Session()
+            local.s.headers["User-Agent"] = ua
+        return local.s
+
+    h = sess().head(args.url, timeout=(30, 60), allow_redirects=True)
+    h.raise_for_status()
+    total = int(h.headers["Content-Length"])
+    size = args.chunk_mb << 20
+    n = (total + size - 1) // size
+    failures = [0]
+
+    def get(i):
+        a = i * size
+        b = min(total, a + size) - 1
+        for attempt in range(args.retries + 1):
+            try:
+                r = sess().get(args.url, headers={"Range": f"bytes={a}-{b}"}, timeout=(30, 120))
+                if r.status_code != 206:
+                    raise RuntimeError(f"expected 206, got {r.status_code}")
+                data = r.content
+                if len(data) != b - a + 1:
+                    raise RuntimeError(f"short range {len(data)} != {b - a + 1}")
+                return data
+            except (requests.RequestException, RuntimeError, ConnectionError) as exc:
+                failures[0] += 1
+                sys.stderr.write(f"[fetch] range {a}-{b} error: {exc!r} (attempt {attempt + 1})\n")
+                time.sleep(min(30, 2 * (attempt + 1)))
+        raise RuntimeError(f"giving up on range {a}-{b}")
+
+    sha = hashlib.sha256()
+    window = args.parallel * 2
+    offset = 0
+    with ThreadPoolExecutor(args.parallel) as pool:
+        futs = {i: pool.submit(get, i) for i in range(min(window, n))}
+        for i in range(n):
+            data = futs.pop(i).result()
+            nxt = i + window
+            if nxt < n:
+                futs[nxt] = pool.submit(get, nxt)
+            try:
+                out.write(data)
+            except BrokenPipeError:
+                for f in futs.values():
+                    f.cancel()
+                return 1
+            sha.update(data)
+            prev = offset
+            offset += len(data)
+            if offset // (256 << 20) != prev // (256 << 20):
+                el = time.time() - started
+                sys.stderr.write(f"[fetch] {offset/1e9:.2f} GB ({100*offset/total:.1f}%) {offset/1e6/max(el,1):.2f} MB/s x{args.parallel}\n")
+                sys.stderr.flush()
+    out.flush()
+    info = {"url": args.url, "bytes": offset, "content_length": total, "sha256": sha.hexdigest(), "complete": offset == total,
+            "range_retries": failures[0], "parallel": args.parallel, "seconds": round(time.time() - started, 1),
+            "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     with open(args.sha_out, "w") as fh:
         json.dump(info, fh, indent=2)
     sys.stderr.write(f"[fetch] done {json.dumps(info)}\n")

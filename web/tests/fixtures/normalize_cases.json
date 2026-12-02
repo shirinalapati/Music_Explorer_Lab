@@ -1,0 +1,302 @@
+[
+ {
+  "input": "Alone",
+  "dropFeat": false,
+  "expected": "alone"
+ },
+ {
+  "input": "Alone",
+  "dropFeat": true,
+  "expected": "alone"
+ },
+ {
+  "input": "BIRDS OF A FEATHER",
+  "dropFeat": false,
+  "expected": "birds of a feather"
+ },
+ {
+  "input": "BIRDS OF A FEATHER",
+  "dropFeat": true,
+  "expected": "birds of a feather"
+ },
+ {
+  "input": "One More Time",
+  "dropFeat": false,
+  "expected": "one more time"
+ },
+ {
+  "input": "One More Time",
+  "dropFeat": true,
+  "expected": "one more time"
+ },
+ {
+  "input": "Marshmello feat. Khalid",
+  "dropFeat": false,
+  "expected": "marshmello feat khalid"
+ },
+ {
+  "input": "Marshmello feat. Khalid",
+  "dropFeat": true,
+  "expected": "marshmello"
+ },
+ {
+  "input": "Silence (feat. Khalid)",
+  "dropFeat": false,
+  "expected": "silence feat khalid"
+ },
+ {
+  "input": "Silence (feat. Khalid)",
+  "dropFeat": true,
+  "expected": "silence"
+ },
+ {
+  "input": "Sunflower [with Swae Lee]",
+  "dropFeat": false,
+  "expected": "sunflower with swae lee"
+ },
+ {
+  "input": "Sunflower [with Swae Lee]",
+  "dropFeat": true,
+  "expected": "sunflower"
+ },
+ {
+  "input": "Dancing With Myself",
+  "dropFeat": false,
+  "expected": "dancing with myself"
+ },
+ {
+  "input": "Dancing With Myself",
+  "dropFeat": true,
+  "expected": "dancing with myself"
+ },
+ {
+  "input": "Beyoncé",
+  "dropFeat": false,
+  "expected": "beyonce"
+ },
+ {
+  "input": "Beyoncé",
+  "dropFeat": true,
+  "expected": "beyonce"
+ },
+ {
+  "input": "Sigur Rós",
+  "dropFeat": false,
+  "expected": "sigur ros"
+ },
+ {
+  "input": "Sigur Rós",
+  "dropFeat": true,
+  "expected": "sigur ros"
+ },
+ {
+  "input": "Mötley Crüe",
+  "dropFeat": false,
+  "expected": "motley crue"
+ },
+ {
+  "input": "Mötley Crüe",
+  "dropFeat": true,
+  "expected": "motley crue"
+ },
+ {
+  "input": "Simon & Garfunkel",
+  "dropFeat": false,
+  "expected": "simon and garfunkel"
+ },
+ {
+  "input": "Simon & Garfunkel",
+  "dropFeat": true,
+  "expected": "simon and garfunkel"
+ },
+ {
+  "input": "Earth, Wind & Fire",
+  "dropFeat": false,
+  "expected": "earth wind and fire"
+ },
+ {
+  "input": "Earth, Wind & Fire",
+  "dropFeat": true,
+  "expected": "earth wind and fire"
+ },
+ {
+  "input": "Don’t Stop Me Now",
+  "dropFeat": false,
+  "expected": "dont stop me now"
+ },
+ {
+  "input": "Don’t Stop Me Now",
+  "dropFeat": true,
+  "expected": "dont stop me now"
+ },
+ {
+  "input": "Rock 'n' Roll",
+  "dropFeat": false,
+  "expected": "rock n roll"
+ },
+ {
+  "input": "Rock 'n' Roll",
+  "dropFeat": true,
+  "expected": "rock n roll"
+ },
+ {
+  "input": "AC/DC",
+  "dropFeat": false,
+  "expected": "ac dc"
+ },
+ {
+  "input": "AC/DC",
+  "dropFeat": true,
+  "expected": "ac dc"
+ },
+ {
+  "input": "P!nk",
+  "dropFeat": false,
+  "expected": "p nk"
+ },
+ {
+  "input": "P!nk",
+  "dropFeat": true,
+  "expected": "p nk"
+ },
+ {
+  "input": "Panic! at the Disco",
+  "dropFeat": false,
+  "expected": "panic at the disco"
+ },
+ {
+  "input": "Panic! at the Disco",
+  "dropFeat": true,
+  "expected": "panic at the disco"
+ },
+ {
+  "input": "ﬁve ﬁngers",
+  "dropFeat": false,
+  "expected": "five fingers"
+ },
+ {
+  "input": "ﬁve ﬁngers",
+  "dropFeat": true,
+  "expected": "five fingers"
+ },
+ {
+  "input": "Ｆｕｌｌｗｉｄｔｈ",
+  "dropFeat": false,
+  "expected": "fullwidth"
+ },
+ {
+  "input": "Ｆｕｌｌｗｉｄｔｈ",
+  "dropFeat": true,
+  "expected": "fullwidth"
+ },
+ {
+  "input": "Daft Punk ft. Romanthony",
+  "dropFeat": false,
+  "expected": "daft punk ft romanthony"
+ },
+ {
+  "input": "Daft Punk ft. Romanthony",
+  "dropFeat": true,
+  "expected": "daft punk"
+ },
+ {
+  "input": "  extra   spaces  ",
+  "dropFeat": false,
+  "expected": "extra spaces"
+ },
+ {
+  "input": "  extra   spaces  ",
+  "dropFeat": true,
+  "expected": "extra spaces"
+ },
+ {
+  "input": "Café del Mar (Energy 52 remix)",
+  "dropFeat": false,
+  "expected": "cafe del mar energy 52 remix"
+ },
+ {
+  "input": "Café del Mar (Energy 52 remix)",
+  "dropFeat": true,
+  "expected": "cafe del mar energy 52 remix"
+ },
+ {
+  "input": "Ünïcödé",
+  "dropFeat": false,
+  "expected": "unicode"
+ },
+ {
+  "input": "Ünïcödé",
+  "dropFeat": true,
+  "expected": "unicode"
+ },
+ {
+  "input": "ジャズ",
+  "dropFeat": false,
+  "expected": "シャス"
+ },
+ {
+  "input": "ジャズ",
+  "dropFeat": true,
+  "expected": "シャス"
+ },
+ {
+  "input": "Tiësto featuring Nelly Furtado",
+  "dropFeat": false,
+  "expected": "tiesto featuring nelly furtado"
+ },
+ {
+  "input": "Tiësto featuring Nelly Furtado",
+  "dropFeat": true,
+  "expected": "tiesto"
+ },
+ {
+  "input": "Song - Live",
+  "dropFeat": false,
+  "expected": "song live"
+ },
+ {
+  "input": "Song - Live",
+  "dropFeat": true,
+  "expected": "song live"
+ },
+ {
+  "input": "x",
+  "dropFeat": false,
+  "expected": "x"
+ },
+ {
+  "input": "x",
+  "dropFeat": true,
+  "expected": "x"
+ },
+ {
+  "input": "",
+  "dropFeat": false,
+  "expected": ""
+ },
+ {
+  "input": "",
+  "dropFeat": true,
+  "expected": ""
+ },
+ {
+  "input": "Beyonce & JAY-Z",
+  "dropFeat": false,
+  "expected": "beyonce and jay z"
+ },
+ {
+  "input": "Beyonce & JAY-Z",
+  "dropFeat": true,
+  "expected": "beyonce and jay z"
+ },
+ {
+  "input": "Sophie Ellis-Bextor",
+  "dropFeat": false,
+  "expected": "sophie ellis bextor"
+ },
+ {
+  "input": "Sophie Ellis-Bextor",
+  "dropFeat": true,
+  "expected": "sophie ellis bextor"
+ }
+]

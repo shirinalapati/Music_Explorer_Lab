@@ -102,10 +102,12 @@ export const SLIDES: SlideDef[] = [
     ],
     render: ({ findings, mode }) => {
       const main = kpi(findings, "catalog");
+      const first = findings?.cleaning?.[0]?.before;
+      const headline = first ? `From ${(first / 1e6).toFixed(1)} million measurements to one catalog` : "From raw measurements to one catalog";
       return (
         <div className="sl sl-split">
           <div className="sl-col">
-            <h2 className="sl-h2">From 29 million measurements to one catalog</h2>
+            <h2 className="sl-h2">{headline}</h2>
             {main ? (
               <div className="sl-bignum">
                 <span className="sl-bignum-v">{main.value}</span>
@@ -206,7 +208,7 @@ export const SLIDES: SlideDef[] = [
       "Turn on “Different artists only”.",
       "Press “Explore on the map”, click a blue dot, and show the comparison chart.",
       "If there's time, take a song from the audience: “Return to presentation”, then “Empty search”.",
-      "If Wi-Fi fails, run `npm run demo` on the laptop; same flow at http://localhost:4173.",
+      "If Wi-Fi fails: run `npm run demo` on the laptop (same flow at http://localhost:4173), or press End for the cached backup slide and walk through it.",
       "Cue: back by 4:40.",
     ],
     render: ({ findings, mode, demo }) => (
@@ -298,6 +300,45 @@ export const SLIDES: SlideDef[] = [
         <p className="sl-body">Code, report and data sources are linked from the site's Methods page.</p>
       </div>
     ),
+  },
+  {
+    id: "backup",
+    title: "Backup: the demo as computed at build time",
+    start: 170,
+    end: 280,
+    notes: [
+      "Only if the live demo can't run. Say: “This is a saved copy of what the same demo returned when the site was built; the live site recomputes it.”",
+      "Point at one row: which favorite it matched and the evidence. Then read the variety line at the bottom.",
+      "Afterwards press Esc and pick slide 6, “What variety costs”.",
+    ],
+    render: ({ findings }) => {
+      const d = findings?.demoSnapshot;
+      if (!d) return <div className="sl sl-chartslide"><h2 className="sl-h2">Backup demo</h2><p className="sl-body">No cached demo in this build.</p></div>;
+      return (
+        <div className="sl sl-backup">
+          <p className="sl-kicker">Backup · saved copy, not live</p>
+          <h2 className="sl-h2">{d.set} demo tracks → ten recommendations</h2>
+          <p className="sl-seeds">Favorites: {d.seeds.map((x) => `${x.title} — ${x.artist}`).join(" · ")}</p>
+          <table className="sl-table sl-table-compact">
+            <thead><tr><th>#</th><th>Recommended</th><th>Closest favorite</th><th>Evidence</th></tr></thead>
+            <tbody>
+              {d.closest.map((r, i) => (
+                <tr key={i}>
+                  <td>{i + 1}</td>
+                  <td><strong>{r.title}</strong> — {r.artist}{r.year ? ` (${r.year})` : ""}{r.version ? ` · ${r.version}` : ""}</td>
+                  <td>{r.matched.split(" — ")[0]}</td>
+                  <td>{r.evidence}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="sl-caption">
+            With variety at {d.variety}: {d.entered} of 10 songs change and distinct artists go from {d.artistsClosest} to {d.artistsVaried}.
+            {findings?.builtUtc ? ` Saved ${findings.builtUtc.slice(0, 10)}.` : ""}
+          </p>
+        </div>
+      );
+    },
   },
 ];
 

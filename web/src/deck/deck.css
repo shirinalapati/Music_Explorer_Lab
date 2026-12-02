@@ -119,3 +119,11 @@
 @media (prefers-reduced-motion: reduce) {
   .deck-progress-bar { transition: none; }
 }
+
+/* backup slide: ten rows must fit the 1600x900 stage */
+.sl-backup { padding-top: 8px; }
+.sl-seeds { font-size: 24px; margin: 4px 0 12px; color: #2c3647; }
+.sl-table-compact { font-size: 22px; }
+.sl-table-compact th { font-size: 17px; }
+.sl-table-compact th, .sl-table-compact td { padding: 5px 12px; }
+.sl-backup .sl-caption { font-size: 22px; margin-top: 10px; }

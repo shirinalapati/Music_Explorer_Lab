@@ -14,6 +14,7 @@ function FigureCard({ f }: { f: FigureSpec }) {
         <p><strong>What it shows:</strong> {f.insight}</p>
         <p><strong>Why this chart:</strong> {f.why}</p>
         <p><strong>Could be misread as:</strong> {f.misleading}</p>
+        {f.access && <p><strong>Accessibility:</strong> {f.access}</p>}
         <p className="visually-hidden">Text alternative: {f.alt}</p>
       </figcaption>
       <button type="button" className="btn-link" aria-expanded={showTable} onClick={() => setShowTable((s) => !s)}>
@@ -121,10 +122,10 @@ export function Findings() {
             <h3 className="h-small">By how much evidence the favorites have</h3>
             <div className="table-wrap">
               <table className="data-table">
-                <thead><tr><th scope="col">Support level</th><th scope="col">Test users</th><th scope="col">Recall@{f.evaluation.k} (95% CI)</th></tr></thead>
+                <thead><tr><th scope="col">Support level</th><th scope="col">Test users</th><th scope="col">Default: Recall@{f.evaluation.k} (95% CI)</th><th scope="col">Popularity baseline</th></tr></thead>
                 <tbody>
                   {f.evaluation.bySupport.map((b) => (
-                    <tr key={b.level}><td>{b.level}</td><td>{b.users.toLocaleString()}</td><td>{(b.recall * 100).toFixed(2)}% ({(b.lo * 100).toFixed(2)}–{(b.hi * 100).toFixed(2)})</td></tr>
+                    <tr key={b.level}><td>{b.level}</td><td>{b.users.toLocaleString()}</td><td>{(b.recall * 100).toFixed(2)}% ({(b.lo * 100).toFixed(2)}–{(b.hi * 100).toFixed(2)})</td><td>{b.baseline == null ? "—" : `${(b.baseline * 100).toFixed(2)}%`}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -160,6 +161,43 @@ export function Findings() {
               </tbody>
             </table>
           </div>
+        </section>
+      )}
+
+      {f.performance && (f.performance.bundle || f.performance.runs.length > 0) && (
+        <section aria-labelledby="perf-h" data-testid="performance">
+          <h2 id="perf-h">Measured size and speed of the served site</h2>
+          {f.performance.bundle && (
+            <p>
+              The site serves <strong>{f.performance.bundle.records.toLocaleString()}</strong> catalog entries as{" "}
+              {f.performance.bundle.files.toLocaleString()} static files ({(f.performance.bundle.bytes / 1e6).toFixed(0)} MB in total). A visitor
+              downloads only the few files a search or a recommendation needs, never the whole catalog.
+            </p>
+          )}
+          {f.performance.runs.length > 0 && (
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Where measured</th><th scope="col">Search, median (max)</th><th scope="col">Recommendations, first time (max)</th>
+                    <th scope="col">Recommendations, repeated</th><th scope="col">Test size</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {f.performance.runs.map((r) => (
+                    <tr key={r.label}>
+                      <td>{r.label}<br /><span className="dim">{r.server}; {r.environment}; {new Date(r.measuredUtc).toUTCString()}</span></td>
+                      <td>{r.searchMedianMs.toLocaleString()} ms ({r.searchMaxMs.toLocaleString()} ms)</td>
+                      <td>{r.recColdMedianMs.toLocaleString()} ms ({r.recColdMaxMs.toLocaleString()} ms)</td>
+                      <td>{r.recWarmMedianMs.toLocaleString()} ms</td>
+                      <td>{r.queries} searches, {r.sets} favorite sets</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="dim">Times are measured in a real browser from clicking to seeing results, including downloading the needed files.</p>
         </section>
       )}
 

@@ -82,3 +82,6 @@ web/public/data/
 web/test-results/
 web/playwright-report/
 site/
+
+# Your own favorites for pipeline/my_favorites.py (never committed)
+favorites.local.txt

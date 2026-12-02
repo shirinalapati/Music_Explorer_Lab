@@ -149,7 +149,7 @@ export function Discover() {
             <div key={r.idx}>
               <p>
                 <strong>“{r.title}” by {r.artist} can't be used to find matches.</strong> It is in MusicBrainz, but this catalog has no
-                measured audio, no independent listening data and no genre tags for it, so any “neighbors” would be invented.
+                measured audio for it, fewer than 5 independent listeners and no usable genre tags, so any “neighbors” would be invented.
               </p>
               {alts[r.idx]?.length ? (
                 <p>

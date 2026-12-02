@@ -7,5 +7,5 @@ DUMP=${MB_DUMP:-$(curl -sS https://data.metabrainz.org/pub/musicbrainz/data/full
 BASE=https://data.metabrainz.org/pub/musicbrainz/data/fullexport/$DUMP
 echo "$DUMP" > data/raw/checksums/mb_fullexport_dump_id.txt
 curl -sS "$BASE/SHA256SUMS" -o data/raw/checksums/mb_fullexport_SHA256SUMS.txt
-$PY pipeline/fetch_stream.py --sha-out data/raw/checksums/mb_core.json "$BASE/mbdump.tar.bz2" 2>logs/mb_core_fetch.log \
+$PY pipeline/fetch_stream.py --parallel ${FETCH_PARALLEL:-1} --sha-out data/raw/checksums/mb_core.json "$BASE/mbdump.tar.bz2" 2>logs/mb_core_fetch.log \
   | bzip2 -dc | $PY pipeline/ingest_mb_core.py

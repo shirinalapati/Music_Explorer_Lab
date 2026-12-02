@@ -50,7 +50,7 @@ export interface Manifest {
   examples: ExampleSet[];
   window: { start: string; end: string; label: string };
   counts: Record<string, number>;
-  search: { leaves: Record<string, number>; tops: Record<string, number>; cap: number };
+  search: { files: number; cap: number };
   model: { name: string; K: number; multiSeedBonus: number; coFloor: number };
 }
 
@@ -109,6 +109,7 @@ export interface FigureSpec {
   why: string; // why this chart form
   alt: string; // text alternative
   misleading: string; // one way the chart could be misread
+  access?: string; // accessibility choices
   data: unknown[]; // Plotly traces (numbers computed by the pipeline)
   layout: Record<string, unknown>;
   table: { columns: string[]; rows: (string | number | null)[][] };
@@ -151,9 +152,50 @@ export interface Findings {
   figures: FigureSpec[];
   models: ModelRow[];
   defaultModel: string;
-  evaluation: { split: string; users: number; seedsPerUser: number; k: number; bootstrap: number; notes: string[]; bySupport: { level: string; users: number; recall: number; lo: number; hi: number }[] };
+  evaluation: { split: string; users: number; seedsPerUser: number; k: number; bootstrap: number; notes: string[]; bySupport: { level: string; users: number; recall: number; lo: number; hi: number; baseline?: number | null }[] };
   test: { name: string; hypothesis: string; statistic: string; effect: string; ci: string; p: string; n: string; conclusion: string } | null;
   probes: { query: string; found: string; usable: boolean; tier: string; duplicates: number; note: string }[];
   limits: string[];
-  latency?: { label: string; ms: number }[];
+  performance?: Performance | null;
+  demoSnapshot?: DemoSnapshot | null;
+}
+
+export interface PerfRun {
+  label: string;
+  measuredUtc: string;
+  environment: string;
+  server: string;
+  queries: number;
+  searchMedianMs: number;
+  searchMaxMs: number;
+  sets: number;
+  recColdMedianMs: number;
+  recColdMaxMs: number;
+  recWarmMedianMs: number;
+}
+
+export interface Performance {
+  bundle: { bytes: number; files: number; records: number } | null;
+  runs: PerfRun[];
+}
+
+export interface SnapshotRow {
+  title: string;
+  artist: string;
+  year: number | null;
+  version: string;
+  matched: string;
+  closeness: number;
+  evidence: string;
+}
+
+export interface DemoSnapshot {
+  set: string;
+  seeds: { title: string; artist: string; year: number | null; tier: string }[];
+  closest: SnapshotRow[];
+  variety: number;
+  varied: SnapshotRow[];
+  entered: number;
+  artistsClosest: number;
+  artistsVaried: number;
 }

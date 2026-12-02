@@ -1,0 +1,14 @@
+# Direct Python dependencies of the data pipeline, evaluation, figures and tests (Python 3.13).
+# Exact, tested versions of everything (including transitive packages) are pinned in requirements.lock:
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements.lock
+numpy>=2.2
+polars>=2.0
+pyarrow>=20
+scipy>=1.14
+scikit-learn>=1.6
+faiss-cpu>=1.9
+matplotlib>=3.10
+requests>=2.32
+orjson>=3.10
+Markdown>=3.7
+pytest>=8

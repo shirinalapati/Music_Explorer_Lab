@@ -8,6 +8,7 @@ import { Findings } from "./pages/Findings";
 import { Methods } from "./pages/Methods";
 import { navigate, useRoute } from "./lib/router";
 import { clearDeckReturn, getDeckReturn, replaceFromParams } from "./lib/store";
+import { REPO_URL } from "./config";
 
 const NAV = [
   { path: "/discover", label: "Discover" },
@@ -96,6 +97,7 @@ export function App() {
       <footer className="site-footer">
         Music Explorer — CS 133 final project by Shirin Alapati (San José State University). Data: MusicBrainz (CC0 core; tags CC BY-NC-SA 3.0),
         AcousticBrainz (CC0, historical snapshot to 2022), ListenBrainz (CC0, provenance-filtered window). Code: MIT. See <a href="#/methods">Methods &amp; data</a>.
+        {" "}<span className="build-stamp">Build {__BUILD_SHA__ === "local" ? "local" : <a href={`${REPO_URL}/commit/${__BUILD_SHA__}`}>{__BUILD_SHA__.slice(0, 7)}</a>}.</span>
       </footer>
     </>
   );

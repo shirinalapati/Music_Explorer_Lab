@@ -18,6 +18,7 @@ PROCESSED = DATA / "processed"  # cleaned analytical tables
 SERVED = DATA / "served"      # sharded static assets served by the web app
 LOGS = ROOT / "logs"
 RESULTS = ROOT / "results"    # versioned small results (json/csv) used by figures, report and deck
+PUBLIC_URL = "https://shirinalapati.github.io/Music_Explorer_Lab/"
 for p in (RAW, INTERIM, PROCESSED, SERVED, LOGS, RESULTS):
     p.mkdir(parents=True, exist_ok=True)
 
