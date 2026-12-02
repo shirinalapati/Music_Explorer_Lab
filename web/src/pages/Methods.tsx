@@ -49,6 +49,11 @@ export function Methods() {
         to build or rank recommendations. Listens that ListenBrainz users imported from Spotify or Last.fm are removed before
         any counting, so the co-listening evidence is independent of those services.
       </p>
+      <p>
+        <strong>Previews are not data either.</strong> Pressing <em>Preview</em> on a result asks Apple's iTunes Search API for that song by
+        title and artist and streams its 30-second clip, credited to iTunes with a “Listen on Apple Music” link, as Apple's terms require.
+        The app plays only a clip whose artist and title match, never a different song. Nothing from Apple is stored or used to rank songs.
+      </p>
 
       <h2>What counts as one song</h2>
       <ul>
@@ -61,7 +66,7 @@ export function Methods() {
 
       <h2>Evidence levels</h2>
       <ul>
-        <li><strong>Audio</strong>: measured acoustic features from AcousticBrainz.</li>
+        <li><strong>Audio features</strong>: measured acoustic features (tempo, key, loudness…) from AcousticBrainz. This is analysis data, not sound you can play; any song can still have a preview.</li>
         <li><strong>Listeners</strong>: played by at least {m?.model.coFloor ?? 5} distinct ListenBrainz listeners in the window (a privacy floor; no usernames or histories are published).</li>
         <li><strong>Tags</strong>: community genre tags only, a weaker fallback that is always labeled.</li>
         <li><strong>Lookup only</strong>: the song can be found but cannot seed recommendations; the app says so and suggests usable alternatives.</li>
@@ -113,6 +118,7 @@ export function Methods() {
       <ul>
         <li>No account is needed. Your favorites live in the page address and this browser's session storage; “Hide” uses this browser's local storage only.</li>
         <li>The published data contains no ListenBrainz usernames or listening histories, only aggregate counts at or above the privacy floor.</li>
+        <li>Pressing <em>Preview</em> sends that song's title and artist (nothing about you) to Apple's iTunes Search API. Nothing is sent to Apple until you press it.</li>
         <li>Optional Spotify saved-song filtering is turned off in this deployment (see the README for why).</li>
       </ul>
 

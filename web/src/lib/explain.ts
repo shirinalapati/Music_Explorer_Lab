@@ -72,6 +72,23 @@ function tempoText(s: number | null, p: number | null): string | null {
   return `Tempo differs: ${s.toFixed(1)} vs ${p.toFixed(1)} BPM`;
 }
 
+const AB = "AcousticBrainz (the open project that measured songs' audio)";
+
+/** Plain-language reason when a tempo/key comparison is missing: which song lacks measured audio, and why. */
+export function audioNotes(seed: RecordRow, pick: RecordRow, method: MethodInfo | undefined): string[] {
+  if (!(seed.tier & TIER_AUDIO)) {
+    const when = seed.year && seed.year >= 2022 ? ` (it is from ${seed.year}, and ${AB} stopped in 2022)` : "";
+    const via = method?.key === "tags" ? "shared genre tags" : "what listeners played together";
+    return [`Your favorite “${seed.title}” has no measured audio${when}, so its matches come from ${via}, not from tempo or key.`];
+  }
+  if (!(pick.tier & TIER_AUDIO)) {
+    return [pick.year && pick.year >= 2022
+      ? `No tempo or key comparison: “${pick.title}” is from ${pick.year}, and ${AB} stopped in 2022.`
+      : `No tempo or key comparison: ${AB} never analyzed “${pick.title}”.`];
+  }
+  return [];
+}
+
 export function explain(c: Candidate, seeds: RecordRow[], m: Manifest): Explanation {
   const seed = seeds[c.best];
   const pick = c.rec;
@@ -113,9 +130,7 @@ export function explain(c: Candidate, seeds: RecordRow[], m: Manifest): Explanat
   const headline = parts.length
     ? `Closest to “${seed.title}” — similar ${parts.join("; ")}`
     : `Closest to “${seed.title}” in the ${method?.short ?? "model"} space`;
-  const notes: string[] = [];
-  if (!bothAudio) notes.push("No measured audio for one of the two recordings, so no feature comparison is shown.");
-  if (pick.year && pick.year >= 2022) notes.push("Released 2022 or later — after AcousticBrainz stopped collecting audio features.");
-  if (method?.key === "tags") notes.push("Fallback: matched on shared MusicBrainz tags only (no audio or listening evidence for the favorite).");
+  const notes = audioNotes(seed, pick, method);
+  if (method?.key === "tags" && !notes.some((n) => n.includes("genre tags"))) notes.push("Fallback: matched on shared MusicBrainz tags only (no audio or listening evidence for the favorite).");
   return { method, seed, supporting, headline, tempo, key, features, sharedTags, coListeners, notes };
 }

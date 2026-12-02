@@ -114,7 +114,8 @@ Findings page.
 ## 5. The interactive dashboard and what it reveals
 
 The site has four pages:
-- **Discover** is the listener's view: search, favorites, ten results, explanations and the variety controls.
+- **Discover** is the listener's view: search, favorites, ten results, explanations and the variety controls. Each result can
+  play Apple's 30-second preview (iTunes Search API, matched by artist and title, credited to iTunes) or open labeled listening links.
 - **Explore** is a linked similarity map. It is a PCA of the songs on screen, and it reports how much variance the two axes keep.
   Clicking a point opens a side-by-side feature comparison.
 - **Findings** holds the interactive charts, the model comparison, the probes and the measured site performance.

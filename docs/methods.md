@@ -103,6 +103,11 @@ It never shows a probability of enjoyment, an accuracy score or a mood.
   plus the ListenBrainz player looked up by the recording's MBID.
 - **Search.** A YouTube search for title and artist, labeled as a search because it may show another
   version.
+- **30-second preview.** The **Preview** button asks Apple's iTunes Search API for the song by artist and title
+  and streams Apple's clip in the page, credited to iTunes, next to a "Listen on Apple Music" badge. It plays
+  only a clip whose artist and title match (preferring the same version), shows Apple's exact listing, and
+  never plays a different song. Previews are not data: nothing from Apple is stored or used for ranking.
+  Terms, matching rules and measured availability: [previews.md](previews.md).
 
 ## Similarity map
 

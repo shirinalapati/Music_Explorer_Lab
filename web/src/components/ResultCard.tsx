@@ -3,6 +3,7 @@ import { explain } from "../lib/explain";
 import type { Pick } from "../lib/recommend";
 import type { Manifest, RecordRow } from "../lib/types";
 import { CompareChart } from "./CompareChart";
+import { PreviewButton, PreviewPanel, usePreview } from "./Preview";
 import { TierBadges } from "./TierBadges";
 
 interface Props {
@@ -39,6 +40,7 @@ export function ResultCard({ pick, seeds, manifest, recs, selected, showRankChan
   const [open, setOpen] = useState(false);
   const [listen, setListen] = useState(false);
   const r = pick.rec;
+  const preview = usePreview(r);
   const ex = explain(pick, seeds, manifest);
   let change: { cls: string; text: string; why: string } | null = null;
   if (showRankChange) {
@@ -77,6 +79,7 @@ export function ResultCard({ pick, seeds, manifest, recs, selected, showRankChan
           </span>
         </div>
         <div className="result-actions" onClick={(e) => e.stopPropagation()}>
+          <PreviewButton p={preview} />
           <button type="button" className="btn-small" aria-expanded={open} onClick={() => { setOpen(!open); onSelect(); }} data-testid="why-button">
             Why this song?
           </button>
@@ -99,6 +102,7 @@ export function ResultCard({ pick, seeds, manifest, recs, selected, showRankChan
             Already know / Hide
           </button>
         </div>
+        <PreviewPanel p={preview} />
         {open && (
           <div className="why" data-testid="why-panel">
             <p className="why-headline">{ex.headline}</p>

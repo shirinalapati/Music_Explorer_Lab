@@ -381,6 +381,7 @@ def rehearsal(A):
          f"1. Press **Open live demo**. Discover opens with the three demo tracks ({seeds}) and ten results.",
          f"2. Click result 1" + (f" (“{first.get('title')}” — {first.get('artist')})" if first else "") + " and open **Why this song?**. "
          "Read out the matched favorite, the evidence, and tempo and key in real units.",
+         "   Press **Preview** on the same result to play a few seconds of Apple's 30-second clip, then **Close preview**.",
          "3. Drag **Variety** to the middle and read the **What changed** line: how many songs entered and left, and the artist and similarity numbers.",
          "4. Tick **Different artists only**. The favorites' artists leave the list.",
          "5. Press **Explore on the map →** and click a point. The comparison chart shows it next to your favorites.",
@@ -391,6 +392,8 @@ def rehearsal(A):
          "  - On the laptop, run `cd Music_Explorer_Lab/web && npm run demo`. The same deck opens at http://localhost:4173/#/presentation.",
          "  - Or press **End** for the cached backup slide.",
          "  - Or switch to the PDF.",
+         "- **A preview doesn't start:** press play on the player (Safari can block autoplay). If Apple's service doesn't answer, skip it; "
+         "**Listen ▾** still links out. On iPhones, previews can't load (Apple redirects to the Music app), so demo from the laptop.",
          "- **A requested song isn't found:** say that the catalog covers songs with measured audio or open listening data, and that it never swaps in a "
          "different song with the same name. Try another song by the same artist; the app offers usable alternatives.",
          "- **The first search is slow:** the first query downloads a small index file. Wait two or three seconds.", "",
@@ -431,6 +434,20 @@ def readme_block(A):
     return "\n".join(lines)
 
 
+def preview_block(cov):
+    """Availability table for docs/previews.md from results/preview_coverage.json (web/scripts/preview-coverage.mjs)."""
+    rows = []
+    for name, b in cov["byStratum"].items():
+        rows.append([name, n(b["songs"]), f"{n(b['found'])} ({pct(b['found'] / b['songs'], 0)})", n(b["none"]), n(b["error"]), n(b["differentVersion"])])
+    t = cov["total"]
+    none_total = sum(b["none"] for b in cov["byStratum"].values())
+    diff_total = sum(b["differentVersion"] for b in cov["byStratum"].values())
+    rows.append(["**All sampled songs**", n(t["songs"]), f"**{n(t['found'])} ({pct(t['found'] / t['songs'], 0)})**", n(none_total), n(t["error"]), n(diff_total)])
+    when = cov["measuredUtc"][:16].replace("T", " ") + " UTC"
+    return (f"Measured {when}: {n(cov['calls'])} calls to Apple, {n(cov.get('failedRequests', 0))} failed requests.\n\n"
+            + table(["Stratum", "Songs", "Preview found", "No match", "Error", "Different version"], rows))
+
+
 def main():
     A = {"ab": j("audit/ab_features_audit.json"), "ca": j("audit/catalog_audit.json"), "lb": j("audit/lb_match_audit.json"),
          "fa": j("audit/features_audit.json"), "na": j("audit/neighbors_audit.json"), "ta": j("audit/tables_audit.json"),
@@ -447,7 +464,14 @@ def main():
         new = re.sub(r"(<!-- numbers:start -->\n).*?(\n<!-- numbers:end -->)", lambda m: m.group(1) + readme_block(A) + m.group(2), t, flags=re.S)
         if new != t:
             rp.write_text(new)
-    log("wrote docs/data-audit.md, docs/results.md, docs/figures.md, docs/rehearsal.md" + (" and the README numbers block" if rp.exists() else ""))
+    cov, pp = j("preview_coverage.json", None), DOCS / "previews.md"
+    if cov and pp.exists():
+        t = pp.read_text()
+        new = re.sub(r"(<!-- coverage:start -->\n).*?(\n<!-- coverage:end -->)", lambda m: m.group(1) + preview_block(cov) + m.group(2), t, flags=re.S)
+        if new != t:
+            pp.write_text(new)
+    log("wrote docs/data-audit.md, docs/results.md, docs/figures.md, docs/rehearsal.md" + (" and the README numbers block" if rp.exists() else "")
+        + (" and the preview availability table" if cov else ""))
     _ = PUBLIC_URL
 
 

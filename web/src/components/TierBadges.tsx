@@ -1,7 +1,7 @@
 import { TIER_AUDIO, TIER_COLISTEN, TIER_TAGS } from "../lib/types";
 
 const TIERS = [
-  { flag: TIER_AUDIO, label: "Audio", long: "Measured audio features (AcousticBrainz)", cls: "audio" },
+  { flag: TIER_AUDIO, label: "Audio features", long: "Measured audio features (AcousticBrainz)", cls: "audio" },
   { flag: TIER_COLISTEN, label: "Listeners", long: "Independent co-listening (ListenBrainz)", cls: "colisten" },
   { flag: TIER_TAGS, label: "Tags", long: "Descriptive tags only (MusicBrainz)", cls: "tags" },
 ];

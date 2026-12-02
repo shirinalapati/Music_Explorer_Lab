@@ -232,6 +232,7 @@ export const SLIDES: SlideDef[] = [
     notes: [
       "Press “Open live demo”. Three demo tracks are preloaded and results appear.",
       "Click result #1, then “Why this song?”: read the matched favorite plus tempo and key in real units.",
+      "Press “Preview” on result #1 and let a few seconds play (Apple's 30-second clip), then “Close preview”.",
       "Drag the slider toward “More variety” and read the “What changed” line.",
       "Turn on “Different artists only”.",
       "Press “Explore on the map”, click a blue dot, and show the comparison chart.",

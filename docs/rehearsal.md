@@ -27,6 +27,7 @@
 
 1. Press **Open live demo**. Discover opens with the three demo tracks (“One More Time” — Daft Punk · “Alone” — Marshmello · “Levels” — Avicii) and ten results.
 2. Click result 1 (“Walk Thru Fire” — Vicetone feat. Meron Ryan) and open **Why this song?**. Read out the matched favorite, the evidence, and tempo and key in real units.
+   Press **Preview** on the same result to play a few seconds of Apple's 30-second clip, then **Close preview**.
 3. Drag **Variety** to the middle and read the **What changed** line: how many songs entered and left, and the artist and similarity numbers.
 4. Tick **Different artists only**. The favorites' artists leave the list.
 5. Press **Explore on the map →** and click a point. The comparison chart shows it next to your favorites.
@@ -39,6 +40,7 @@
   - On the laptop, run `cd Music_Explorer_Lab/web && npm run demo`. The same deck opens at http://localhost:4173/#/presentation.
   - Or press **End** for the cached backup slide.
   - Or switch to the PDF.
+- **A preview doesn't start:** press play on the player (Safari can block autoplay). If Apple's service doesn't answer, skip it; **Listen ▾** still links out. On iPhones, previews can't load (Apple redirects to the Music app), so demo from the laptop.
 - **A requested song isn't found:** say that the catalog covers songs with measured audio or open listening data, and that it never swaps in a different song with the same name. Try another song by the same artist; the app offers usable alternatives.
 - **The first search is slow:** the first query downloads a small index file. Wait two or three seconds.
 

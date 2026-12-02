@@ -265,3 +265,76 @@ test("brief flow: empty state to presentation and back; favorites and hidden son
   await expect(page.getByTestId("variety-slider")).toHaveValue("0.25");
   expect(await ids()).not.toContain(hiddenId);
 });
+
+// ---------------------------------------------------------------- 30-second previews (Apple iTunes Search API, mocked)
+function silentWav(seconds = 0.5, rate = 8000): Buffer {
+  const n = Math.round(seconds * rate);
+  const b = Buffer.alloc(44 + n, 128);
+  b.write("RIFF", 0); b.writeUInt32LE(36 + n, 4); b.write("WAVE", 8); b.write("fmt ", 12);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24);
+  b.writeUInt32LE(rate, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write("data", 36); b.writeUInt32LE(n, 40);
+  return b;
+}
+
+/** Answer iTunes searches with `answer(term)` and serve the clip, artwork and badge locally; returns the terms looked up. */
+async function mockApple(page: Page, answer: (term: string) => object[]): Promise<string[]> {
+  const terms: string[] = [];
+  await page.route("https://itunes.apple.com/search**", async (route) => {
+    const term = new URL(route.request().url()).searchParams.get("term") ?? "";
+    terms.push(term);
+    const results = answer(term);
+    await route.fulfill({ status: 200, contentType: "text/javascript; charset=utf-8", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ resultCount: results.length, results }) });
+  });
+  await page.route("https://media.test/**", (route) => route.request().url().endsWith(".wav")
+    ? route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav() })
+    : route.fulfill({ status: 200, contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>' }));
+  await page.route("https://toolbox.marketingtools.apple.com/**", (route) =>
+    route.fulfill({ status: 200, contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="141" height="41"/>' }));
+  return terms;
+}
+
+test("preview plays the matched 30-second clip with Apple's attribution and badge @mobile", async ({ page }) => {
+  let song = { title: "", artist: "" };
+  const terms = await mockApple(page, () => [
+    { kind: "song", trackName: `${song.title} (Karaoke Version)`, artistName: "Karaoke Hits", previewUrl: "https://media.test/wrong.wav" },
+    { kind: "song", trackName: song.title, artistName: song.artist, collectionName: "Test Album", releaseDate: "2001-01-01T08:00:00Z",
+      previewUrl: "https://media.test/clip.wav", trackViewUrl: "https://music.apple.com/us/album/test?i=1", artworkUrl100: "https://media.test/art.svg" },
+  ]);
+  await exampleSet(page);
+  const card = page.getByTestId("result").first();
+  song = {
+    title: (await card.locator(".result-title").textContent())!.trim(),
+    artist: (await card.locator(".result-artist").evaluate((e) => e.firstChild?.textContent ?? "")).trim(),
+  };
+  expect(terms, "nothing is looked up before the listener asks").toEqual([]);
+  await card.getByTestId("preview-button").click();
+  const panel = card.getByTestId("preview-panel");
+  if (await page.evaluate(() => /\b(iPhone|iPod|iPad)\b/.test(navigator.userAgent))) {
+    // Apple redirects its Search API to the Music app on iPhones: the app says so and offers a labeled search link instead
+    await expect(panel).toContainText("iPhone browsers");
+    await expect(panel.getByRole("link", { name: /Search Apple Music/ })).toHaveAttribute("href", /^https:\/\/music\.apple\.com\/us\/search\?term=/);
+    expect(terms).toEqual([]);
+  } else {
+    await expect(panel).toContainText("provided courtesy of iTunes");
+    await expect(panel).toContainText(song.title);
+    await expect(panel.getByTestId("preview-audio")).toHaveAttribute("src", "https://media.test/clip.wav");
+    await expect(panel.getByTestId("preview-store")).toHaveAttribute("href", "https://music.apple.com/us/album/test?i=1");
+    await expect(panel.getByRole("img", { name: "Listen on Apple Music" })).toBeVisible();
+    expect(terms[0]).toContain(song.title.replace(/\s*[([{][^)\]}]*[)\]}]/g, " ").trim());
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  await card.getByTestId("preview-button").click();
+  await expect(panel).toHaveCount(0);
+});
+
+test("preview says so when Apple has no matching song, and never plays another one", async ({ page }) => {
+  await mockApple(page, () => [{ kind: "song", trackName: "Something Else", artistName: "Another Artist", previewUrl: "https://media.test/other.wav" }]);
+  await exampleSet(page);
+  const card = page.getByTestId("result").nth(1);
+  await card.getByTestId("preview-button").click();
+  const panel = card.getByTestId("preview-panel");
+  await expect(panel).toContainText("No preview");
+  await expect(panel).toContainText("won't play a different song");
+  await expect(panel.locator("audio")).toHaveCount(0);
+});

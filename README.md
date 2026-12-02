@@ -101,6 +101,9 @@ Exact Python packages are pinned in [requirements.lock](requirements.lock) and w
   It includes the tags, so the whole file is shared under CC BY-NC-SA 3.0.
 - **Privacy:** no usernames or raw listening histories are published. Listener counts below 5 are shown as 0.
 - **Spotify:** not used for data, features, training or recommendations. Why: [docs/spotify.md](docs/spotify.md).
+- **Previews:** each result has a **Preview** button that streams Apple's 30-second clip of that song from the iTunes Search API, credited to
+  iTunes with a "Listen on Apple Music" link as Apple's terms require. It plays only a clip whose artist and title match. Previews are
+  not data: nothing from Apple is stored or used for ranking. Terms, matching rules and measured availability: [docs/previews.md](docs/previews.md).
 
 ## How it works
 

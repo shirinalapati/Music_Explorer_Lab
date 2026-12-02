@@ -82,3 +82,26 @@ describe("explanation wording", () => {
     expect(lowerKeepAcronyms("Tempo BPM")).toBe("tempo BPM");
   });
 });
+
+import { audioNotes } from "../../src/lib/explain";
+describe("missing-audio notes say which song and why", () => {
+  const base = records[0];
+  const withAudio = { ...base, title: "Old Song", year: 2010, tier: 1 | 2 };
+  const recentNoAudio = { ...base, title: "New Song", year: 2024, tier: 2 };
+  const oldNoAudio = { ...base, title: "Rare Song", year: 1999, tier: 4 };
+  const colisten = { code: 2, key: "colisten", label: "Co-listening", short: "co-listening", description: "" };
+  it("is silent when both songs have measured audio", () => {
+    expect(audioNotes(withAudio, withAudio, colisten)).toEqual([]);
+  });
+  it("names a recent pick and the 2022 end of AcousticBrainz", () => {
+    expect(audioNotes(withAudio, recentNoAudio, colisten)[0]).toMatch(/“New Song” is from 2024.*stopped in 2022/);
+  });
+  it("names an older pick that AcousticBrainz never analyzed", () => {
+    expect(audioNotes(withAudio, oldNoAudio, colisten)[0]).toMatch(/never analyzed “Rare Song”/);
+  });
+  it("explains what a favorite without audio is matched on instead", () => {
+    const [note] = audioNotes(recentNoAudio, withAudio, colisten);
+    expect(note).toMatch(/Your favorite “New Song” has no measured audio \(it is from 2024/);
+    expect(note).toMatch(/what listeners played together/);
+  });
+});

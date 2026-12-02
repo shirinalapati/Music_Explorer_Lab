@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { CompareChart } from "../components/CompareChart";
+import { PreviewInline } from "../components/Preview";
 import { SimilarityMap } from "../components/SimilarityMap";
 import { VarietyControls } from "../components/VarietyControls";
 import { useRecommendations } from "../hooks/useRecommendations";
@@ -70,12 +71,15 @@ export function Explore() {
           {selPick && ex ? (
             <>
               <h2 className="h-small">#{selPick.rank} {selPick.rec.title} <span className="dim">— {selPick.rec.artist}</span></h2>
+              <PreviewInline key={selPick.idx} rec={selPick.rec} />
               <p className="why-headline">{ex.headline}</p>
               {ex.tempo && <p><span className="fact-k">Tempo</span> {ex.tempo}</p>}
               {ex.key && <p><span className="fact-k">Key</span> {ex.key}</p>}
               {ex.coListeners >= m.model.coFloor && <p><span className="fact-k">Co-listening</span> {ex.coListeners} shared listeners ({m.window.label})</p>}
               {ex.sharedTags.length > 0 && <p><span className="fact-k">Shared tags</span> {ex.sharedTags.join(", ")}</p>}
-              <CompareChart features={ex.features} seedLabel={ex.seed.title} pickLabel={selPick.rec.title} title="Measured audio, real units (grey band = middle 80 % of catalog)" />
+              {ex.features.length > 0 || ex.notes.length === 0
+                ? <CompareChart features={ex.features} seedLabel={ex.seed.title} pickLabel={selPick.rec.title} title="Measured audio, real units (grey band = middle 80 % of catalog)" />
+                : ex.notes.map((n) => <p key={n} className="note-plain">{n}</p>)}
             </>
           ) : <p className="empty">Select a song on the map or in the table.</p>}
         </section>

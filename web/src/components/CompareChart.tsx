@@ -10,7 +10,7 @@ interface Props {
 /** Dumbbell chart in real units; grey band = middle 80 % of the catalog (10th–90th percentile). */
 export function CompareChart({ features, seedLabel, pickLabel, title }: Props) {
   const rows = features.filter((f) => f.seed !== null || f.pick !== null);
-  if (!rows.length) return <p className="muted">No measured audio features to compare for this pair.</p>;
+  if (!rows.length) return <p className="muted">No measured audio (tempo, key, loudness…) for this pair, so there is nothing to chart.</p>;
   const W = 560, rowH = 46, left = 150, right = 24, top = 34;
   const H = top + rows.length * rowH + 8;
   const summary = rows.map((f) => `${f.label}: ${seedLabel} ${f.seedText}, ${pickLabel} ${f.pickText}`).join("; ");
