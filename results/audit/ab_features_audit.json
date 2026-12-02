@@ -1,0 +1,64 @@
+{
+  "source": "https://data.metabrainz.org/pub/musicbrainz/acousticbrainz/dumps/acousticbrainz-lowlevel-features-20220623",
+  "rows": {
+    "rhythm": 29460584,
+    "tonal": 29460584,
+    "lowlevel": 29460584
+  },
+  "null_counts": {
+    "bpm": 0,
+    "bpm_histogram_first_peak_bpm_median": 82642,
+    "bpm_histogram_second_peak_bpm_median": 82642,
+    "danceability": 0,
+    "onset_rate": 0,
+    "tuning_frequency": 0,
+    "tuning_equal_tempered_deviation": 0,
+    "average_loudness": 0,
+    "dynamic_complexity": 0,
+    "mfcc_zero_mean": 0
+  },
+  "bad_mbid_rows": {
+    "rhythm": 0,
+    "tonal": 0,
+    "lowlevel": 0
+  },
+  "impossible": {
+    "bpm_le0_or_nan": 2728,
+    "bpm_histogram_first_peak_bpm_median_le0_or_nan": 85369,
+    "bpm_histogram_second_peak_bpm_median_le0_or_nan": 775370,
+    "avg_loudness_outside_0_1": 0,
+    "tuning_outside_400_480": 0,
+    "key_unparsed": 82642,
+    "bpm_gt_250": 0
+  },
+  "row_alignment_mismatches": {
+    "tonal": 0,
+    "lowlevel": 0
+  },
+  "distinct_mbids": 7564215,
+  "mbids_multi_submission": 3586433,
+  "submissions_per_mbid_hist": {
+    "1": 3977782,
+    "2": 1451426,
+    "3": 611594,
+    "4": 350778,
+    "5": 231222,
+    "6": 941413
+  },
+  "tempo_disagree_mbids": 296127,
+  "key_tie_or_split_mbids": 548739,
+  "fixed_point_scales": {
+    "bpm": 100,
+    "bpm_histogram_first_peak_bpm_median": 1,
+    "bpm_histogram_second_peak_bpm_median": 1,
+    "danceability": 10000,
+    "onset_rate": 1000,
+    "tuning_frequency": 100,
+    "tuning_equal_tempered_deviation": 10000,
+    "average_loudness": 10000,
+    "dynamic_complexity": 1000,
+    "mfcc_zero_mean": 10
+  },
+  "output": "ab_features.parquet",
+  "seconds": 265.7
+}
