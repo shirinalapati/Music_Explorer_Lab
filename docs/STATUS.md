@@ -2,7 +2,7 @@
 
 Living checkpoint file so work can resume in a new session. Newest entries first.
 
-## 2026-12-02 15:20 — 30-second previews; clearer missing-audio notes
+## 2026-12-02 15:30 — 30-second previews; clearer missing-audio notes (deployed and verified)
 - ADDED: **Preview** on every result (and the Explore panel) streams Apple's 30-second clip from the iTunes Search API,
   credited "provided courtesy of iTunes" next to the official "Listen on Apple Music" badge (Apple's Search API terms,
   "Legal" section; docs/previews.md maps each condition). Looked up only on click; at most 18 calls/min; one retry per request.
@@ -13,7 +13,11 @@ Living checkpoint file so work can resume in a new session. Newest entries first
 - CHANGED: the "Audio" badge now reads "Audio features" (measured analysis, not playable sound). "Why this song?" notes now say
   which song lacks measured audio and why (released after AcousticBrainz stopped in 2022, or never analyzed).
 - Tests: vitest 235, pytest 75, Playwright 22/22 on the local build (Apple mocked in E2E). Report re-rendered (9 pages).
-- NEXT: commit → push → deploy → live E2E + one real preview on the live site.
+- DEPLOYED and verified signed out: main 19c09ed → gh-pages; live build.json reported 19c09ed. Playwright 22/22 against
+  https://shirinalapati.github.io/Music_Explorer_Lab/ (Apple mocked), plus one real preview on the live site: “Walk Thru Fire”
+  played (2.4 s of 30 s), badge loaded, store link to the Apple Music track page, Explore-panel preview worked, no console errors.
+- Outstanding human steps (unchanged): peer usability sessions, rehearsal, presenting on Thursday, December 3, 2026, and
+  submitting the report on Canvas.
 
 ## 2026-12-02 08:55 — deployed and verified signed out
 - Pushed main (02c9906..d68acbc, fast-forward). GitHub Pages serves gh-pages from https://shirinalapati.github.io/Music_Explorer_Lab/
