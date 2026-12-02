@@ -86,6 +86,14 @@ the number of tracks across all members, which gives a rough sense of how widely
 
 ## 7. Selecting the served catalog
 
+**Placeholders are never served.** MusicBrainz uses special-purpose artists such as *[unknown]*, *[no artist]*,
+*[traditional]*, *[dialogue]*, *[theatre]*, *[anonymous]*, *[data]*, *[Disney]* and *Various Artists*. It also uses
+special-purpose track titles such as *[untitled]*, *[unknown]* and *[silence]*. Grouping by artist and title would pile
+thousands of unrelated recordings into one "song". So entries whose first credited artist is a special-purpose artist (matched
+by MBID, not by name, because real artists such as "[Alexandros]" also use brackets), or whose title is a special-purpose
+title, are excluded. Real titles that only look generic ("Intro", "505", "1979") are kept. This rule was added after a first
+scoring run; see the deviations in [results.md](results.md#deviations-from-the-pre-registered-plan).
+
 Static hosting limits how much can be published, so the served catalog is a documented selection:
 
 1. every version group with **at least 5 distinct ListenBrainz listeners** in the window;

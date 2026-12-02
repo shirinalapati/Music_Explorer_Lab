@@ -35,13 +35,19 @@ export function Plot({ data, layout, config, className, ariaLabel, onPointClick,
           el,
           data,
           {
-            font: { family: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif", size: 14, color: "#1b2333" },
             paper_bgcolor: "rgba(0,0,0,0)",
             plot_bgcolor: "rgba(0,0,0,0)",
             margin: { l: 56, r: 16, t: 24, b: 48 },
             transition: reduce ? { duration: 0 } : { duration: 250 },
             height,
             ...layout,
+            font: {
+              family: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif", size: 14, color: "#1b2333",
+              ...(layout.font as object | undefined),
+            },
+            // Long category labels grow the margin instead of being clipped (e.g. the catalog funnel).
+            xaxis: { automargin: true, ...(layout.xaxis as object | undefined) },
+            yaxis: { automargin: true, ...(layout.yaxis as object | undefined) },
           },
           { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d", "toImage"], ...config },
         ).then(() => {

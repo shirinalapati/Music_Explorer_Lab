@@ -73,3 +73,12 @@ describe("ranking rules", () => {
     expect(ps.sim(sameArtist[0], sameArtist[1])).toBeGreaterThanOrEqual(0.9);
   });
 });
+
+import { lowerKeepAcronyms } from "../../src/lib/explain";
+describe("explanation wording", () => {
+  it("lowercases feature names but keeps acronyms", () => {
+    expect(lowerKeepAcronyms("Spectral energy (MFCC 0)")).toBe("spectral energy (MFCC 0)");
+    expect(lowerKeepAcronyms("Danceability score")).toBe("danceability score");
+    expect(lowerKeepAcronyms("Tempo BPM")).toBe("tempo BPM");
+  });
+});

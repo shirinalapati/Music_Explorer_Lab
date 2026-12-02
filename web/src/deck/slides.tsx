@@ -1,5 +1,6 @@
 // The 7-minute talk: six content slides, a live-demo slide and a closing Q&A slide.
 // Every number on a slide is read from findings.json / manifest.json (computed by the pipeline).
+import { wrapCategoryLabels } from "../lib/chartLayout";
 import type { ReactNode } from "react";
 import { Plot } from "../components/Plot";
 import { PUBLIC_URL, TALK_DATE } from "../config";
@@ -25,8 +26,24 @@ export interface SlideDef {
 
 const fig = (f: Findings | null, id: string): FigureSpec | undefined => f?.figures.find((x) => x.id === id);
 const kpi = (f: Findings | null, id: string) => f?.kpis.find((k) => k.id === id);
+/** First sentence of a figure insight: projected captions must fit under the chart. */
+const firstSentence = (s: string) => {
+  const i = s.indexOf(". ");
+  return i > 0 ? s.slice(0, i + 1) : s;
+};
+/** Three limits fit the slide: data age, who the listeners are, and what "similar" means. */
+function deckLimits(f: Findings | null): string[] {
+  const all = f?.limits ?? [];
+  const similar = all.find((l) => l.startsWith("“Similar”"));
+  return [all[0], all[1], similar].filter((l): l is string => !!l);
+}
+function vizCaption(f: Findings | null, spec: FigureSpec): string {
+  const g = f?.genreTest;
+  if (spec.id !== "genre" || !g) return firstSentence(spec.insight);
+  return `${firstSentence(spec.insight)} Genre accounts for only about ${Math.round(g.epsilon2 * 100)}% of the variation in tempo ranks (ε² = ${g.epsilon2.toFixed(3)}, a small effect).`;
+}
 
-function DeckChart({ spec, mode, height, layout }: { spec?: FigureSpec; mode: SlideMode; height: number; layout?: Record<string, unknown> }) {
+function DeckChart({ spec, mode, height, layout, wrapLabels }: { spec?: FigureSpec; mode: SlideMode; height: number; layout?: Record<string, unknown>; wrapLabels?: boolean }) {
   if (!spec) return <div className="sl-chart-missing" style={{ height }}>Chart data not loaded.</div>;
   if (mode === "thumb") {
     return (
@@ -37,7 +54,7 @@ function DeckChart({ spec, mode, height, layout }: { spec?: FigureSpec; mode: Sl
   }
   return (
     <Plot
-      data={spec.data}
+      data={wrapLabels ? wrapCategoryLabels(spec.data, 34) : spec.data}
       layout={{
         ...spec.layout,
         font: { size: 22, color: "#14213d", family: "Inter, system-ui, sans-serif" },
@@ -121,7 +138,8 @@ export const SLIDES: SlideDef[] = [
             </ul>
           </div>
           <div className="sl-col sl-col-wide">
-            <DeckChart spec={fig(findings, "funnel")} mode={mode} height={560} layout={{ margin: { l: 360, r: 40, t: 10, b: 60 } }} />
+            <DeckChart spec={fig(findings, "funnel")} mode={mode} height={560} wrapLabels
+              layout={{ margin: { l: 20, r: 40, t: 10, b: 60 }, xaxis: { ...(fig(findings, "funnel")?.layout.xaxis as object | undefined), dtick: 1 } }} />
             {fig(findings, "funnel") && <p className="sl-caption">{fig(findings, "funnel")!.insight}</p>}
           </div>
         </div>
@@ -143,8 +161,8 @@ export const SLIDES: SlideDef[] = [
       return (
         <div className="sl sl-chartslide">
           <h2 className="sl-h2">{spec?.title ?? "What the measurements show"}</h2>
-          <DeckChart spec={spec} mode={mode} height={600} />
-          {spec && <p className="sl-caption">{spec.insight}</p>}
+          <DeckChart spec={spec} mode={mode} height={520} />
+          {spec && <p className="sl-caption">{vizCaption(findings, spec)}</p>}
         </div>
       );
     },
@@ -164,7 +182,7 @@ export const SLIDES: SlideDef[] = [
     render: ({ findings }) => {
       const rows = findings?.models ?? [];
       return (
-        <div className="sl sl-split">
+        <div className="sl sl-split sl-split-table">
           <div className="sl-col">
             <h2 className="sl-h2">Ranking, in three steps</h2>
             <ol className="sl-steps">
@@ -182,15 +200,25 @@ export const SLIDES: SlideDef[] = [
                   {rows.map((r) => (
                     <tr key={r.model} className={r.model === findings?.defaultModel ? "sl-hl" : ""}>
                       <td>{r.label}</td>
-                      <td>{(r.recall * 100).toFixed(1)}%</td>
-                      <td>{(r.recallLo * 100).toFixed(1)}–{(r.recallHi * 100).toFixed(1)}%</td>
-                      <td>{r.artistDiversity.toFixed(1)}</td>
+                      <td className="sl-num">{(r.recall * 100).toFixed(2)}%</td>
+                      <td className="sl-num">{(r.recallLo * 100).toFixed(2)}–{(r.recallHi * 100).toFixed(2)}</td>
+                      <td className="sl-num">{r.artistDiversity.toFixed(1)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             ) : <p className="sl-body">Evaluation results not loaded.</p>}
-            {findings?.evaluation && <p className="sl-caption">{findings.evaluation.split}</p>}
+            {findings?.evaluation && (
+              <p className="sl-caption">
+                {findings.evaluation.users.toLocaleString("en-US")} listeners: favorites are their 3 most-played songs before the test week; answers are new
+                songs they played in it.{" "}
+                {findings.test && (
+                  <strong>
+                    Default vs baseline: {findings.test.p}, {findings.test.conclusion.startsWith("Not") ? "not significant" : "significant"} (pre-registered Wilcoxon).
+                  </strong>
+                )}
+              </p>
+            )}
           </div>
         </div>
       );
@@ -247,8 +275,8 @@ export const SLIDES: SlideDef[] = [
       return (
         <div className="sl sl-chartslide">
           <h2 className="sl-h2">{spec?.title ?? "What variety costs"}</h2>
-          <DeckChart spec={spec} mode={mode} height={600} />
-          {spec && <p className="sl-caption">{spec.insight}</p>}
+          <DeckChart spec={spec} mode={mode} height={520} />
+          {spec && <p className="sl-caption">{firstSentence(spec.insight)}</p>}
         </div>
       );
     },
@@ -260,7 +288,7 @@ export const SLIDES: SlideDef[] = [
     end: 380,
     notes: [
       "Be honest: AcousticBrainz stopped in 2022, so newer songs fall back to co-listening or tags, and the app labels that.",
-      "ListenBrainz users are not typical listeners; many scrobble from self-hosted servers. Popular imports from other services were removed.",
+      "ListenBrainz users chose to publish their listening, so they are not typical listeners. Listens imported from Spotify, Last.fm and the archive importer were removed before counting.",
       "Similarity is not enjoyment; the app never claims a probability that you'll like a song.",
       "Learning: most of the work was identity and cleaning, not the model.",
       "Cue: 6:20, open questions.",
@@ -270,7 +298,7 @@ export const SLIDES: SlideDef[] = [
         <div className="sl-col sl-col-wide">
           <h2 className="sl-h2">Limits</h2>
           <ul className="sl-list">
-            {(findings?.limits ?? []).slice(0, 4).map((l, i) => <li key={i}>{l}</li>)}
+            {deckLimits(findings).map((l, i) => <li key={i}>{l}</li>)}
           </ul>
         </div>
         <div className="sl-col">

@@ -1,0 +1,36 @@
+{
+  "split_utc": "2026-11-28T00:00:00+00:00",
+  "window_first_listen_utc": "2026-11-17T00:00:19+00:00",
+  "window_last_listen_utc": "2026-12-02T00:19:28+00:00",
+  "dumps": [
+    "2796",
+    "2798",
+    "2800",
+    "2802",
+    "2804",
+    "2806",
+    "2808",
+    "2810",
+    "2812",
+    "2814",
+    "2816",
+    "2818",
+    "2820",
+    "2824"
+  ],
+  "kept_listens": 8698114,
+  "match": {
+    "via_client_mbid": 2347385,
+    "via_key_artist_credit": 4222449,
+    "via_key_first_artist": 115577,
+    "unmatched": 2012703,
+    "client_mbid_present": 2369809,
+    "client_mbid_not_in_catalog_fell_back_to_key": 20628
+  },
+  "match_rate": 0.7686,
+  "users_with_matched_listens": 30528,
+  "version_groups_listened": 1526505,
+  "version_groups_with_5plus_listeners": 152215,
+  "rows_train": 3086727,
+  "rows_test": 1408603
+}

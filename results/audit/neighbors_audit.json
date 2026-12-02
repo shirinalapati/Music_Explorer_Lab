@@ -1,0 +1,14 @@
+{
+  "default_model": "M3",
+  "svd_k": 128,
+  "alpha": 0.75,
+  "lists_by_method": {
+    "1": 520000,
+    "2": 152179,
+    "3": 0,
+    "4": 106196,
+    "0": 13804
+  },
+  "pairs_with_co_at_floor": 329716,
+  "seconds": 162
+}

@@ -3,6 +3,11 @@ import type { Candidate } from "./recommend";
 import type { Manifest, MethodInfo, RecordRow } from "./types";
 import { TIER_AUDIO } from "./types";
 
+/** "Spectral energy (MFCC 0)" -> "spectral energy (MFCC 0)": lowercase words, keep all-caps acronyms. */
+export function lowerKeepAcronyms(label: string): string {
+  return label.split(/(\s+)/).map((w) => (/[A-Z]{2,}/.test(w) && w === w.toUpperCase() ? w : w.toLowerCase())).join("");
+}
+
 export const KEY_NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
 
 export function keyName(code: number | null | undefined): string | null {
@@ -99,7 +104,7 @@ export function explain(c: Candidate, seeds: RecordRow[], m: Manifest): Explanat
   }
   const sharedTags = pick.tags.filter((t) => seed.tags.includes(t)).map((t) => m.tags[t]).slice(0, 6);
   const coListeners = c.cos[c.best] ?? 0;
-  const close = features.filter((f) => f.verdict === "close").sort((a, b) => a.dz - b.dz).map((f) => f.label.toLowerCase());
+  const close = features.filter((f) => f.verdict === "close").sort((a, b) => a.dz - b.dz).map((f) => lowerKeepAcronyms(f.label));
   const parts: string[] = [];
   if (close.length) parts.push(close.slice(0, 3).join(", "));
   if (key && key.startsWith("Same key")) parts.push("key");

@@ -1,0 +1,211 @@
+{
+  "set": "Electronic & pop",
+  "seeds": [
+    {
+      "title": "One More Time",
+      "artist": "Daft Punk",
+      "year": 2000,
+      "tier": "audio + listeners + tags"
+    },
+    {
+      "title": "Alone",
+      "artist": "Marshmello",
+      "year": 2016,
+      "tier": "audio + listeners + tags"
+    },
+    {
+      "title": "Levels",
+      "artist": "Avicii",
+      "year": 2011,
+      "tier": "audio + listeners + tags"
+    }
+  ],
+  "closest": [
+    {
+      "title": "Walk Thru Fire",
+      "artist": "Vicetone feat. Meron Ryan",
+      "year": 2018,
+      "version": "",
+      "matched": "Alone \u2014 Marshmello",
+      "closeness": 0.995,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Scary Monsters and Nice Sprites",
+      "artist": "Skrillex",
+      "year": 2010,
+      "version": "",
+      "matched": "Alone \u2014 Marshmello",
+      "closeness": 0.981,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Crave You (Adventure Club Dubstep Remix)",
+      "artist": "Flight Facilities feat. Giselle",
+      "year": 2010,
+      "version": "remix",
+      "matched": "Alone \u2014 Marshmello",
+      "closeness": 0.98,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Glide",
+      "artist": "Stephen Walking",
+      "year": 2018,
+      "version": "",
+      "matched": "Alone \u2014 Marshmello",
+      "closeness": 0.969,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Digital Love",
+      "artist": "Daft Punk",
+      "year": 2001,
+      "version": "",
+      "matched": "One More Time \u2014 Daft Punk",
+      "closeness": 0.926,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Voyager",
+      "artist": "Daft Punk",
+      "year": 2001,
+      "version": "",
+      "matched": "One More Time \u2014 Daft Punk",
+      "closeness": 0.925,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Mundungus",
+      "artist": "Psychedelic Porn Crumpets",
+      "year": 2019,
+      "version": "",
+      "matched": "One More Time \u2014 Daft Punk",
+      "closeness": 0.753,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Social Candy",
+      "artist": "Psychedelic Porn Crumpets",
+      "year": 2018,
+      "version": "",
+      "matched": "One More Time \u2014 Daft Punk",
+      "closeness": 0.748,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Adagio for Strings",
+      "artist": "Ti\u00ebsto",
+      "year": 2004,
+      "version": "",
+      "matched": "Levels \u2014 Avicii",
+      "closeness": 0.722,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Sandstorm (original mix)",
+      "artist": "Darude",
+      "year": 1999,
+      "version": "",
+      "matched": "Levels \u2014 Avicii",
+      "closeness": 0.717,
+      "evidence": "co-listening"
+    }
+  ],
+  "variety": 0.6,
+  "varied": [
+    {
+      "title": "Walk Thru Fire",
+      "artist": "Vicetone feat. Meron Ryan",
+      "year": 2018,
+      "version": "",
+      "matched": "Alone \u2014 Marshmello",
+      "closeness": 0.995,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Shiawase",
+      "artist": "Dion Timmer",
+      "year": 2018,
+      "version": "",
+      "matched": "Alone \u2014 Marshmello",
+      "closeness": 0.965,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Neon",
+      "artist": "Televisor",
+      "year": 2014,
+      "version": "",
+      "matched": "Alone \u2014 Marshmello",
+      "closeness": 0.961,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Bonfire",
+      "artist": "Knife Party",
+      "year": 2012,
+      "version": "",
+      "matched": "Alone \u2014 Marshmello",
+      "closeness": 0.956,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Digital Love",
+      "artist": "Daft Punk",
+      "year": 2001,
+      "version": "",
+      "matched": "One More Time \u2014 Daft Punk",
+      "closeness": 0.926,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Nootmare (K.I.L.L.I.N.G) Meow!",
+      "artist": "Psychedelic Porn Crumpets",
+      "year": 2023,
+      "version": "",
+      "matched": "One More Time \u2014 Daft Punk",
+      "closeness": 0.737,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Dance With Me",
+      "artist": "Kevin de Vries",
+      "year": 2022,
+      "version": "",
+      "matched": "One More Time \u2014 Daft Punk",
+      "closeness": 0.7,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Step Into the Madness (Into the Madness 2026 Anthem)",
+      "artist": "Da Tweekaz",
+      "year": 2026,
+      "version": "",
+      "matched": "Levels \u2014 Avicii",
+      "closeness": 0.687,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "You\u2019ve Lost That Lovin\u2019 Feelin\u2019",
+      "artist": "Nancy Sinatra & Lee Hazlewood",
+      "year": 1968,
+      "version": "",
+      "matched": "One More Time \u2014 Daft Punk",
+      "closeness": 0.739,
+      "evidence": "co-listening"
+    },
+    {
+      "title": "Name of the Game",
+      "artist": "The Crystal Method",
+      "year": 2001,
+      "version": "",
+      "matched": "Levels \u2014 Avicii",
+      "closeness": 0.681,
+      "evidence": "co-listening"
+    }
+  ],
+  "entered": 8,
+  "artistsClosest": 8,
+  "artistsVaried": 10
+}

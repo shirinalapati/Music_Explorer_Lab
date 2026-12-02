@@ -2,6 +2,34 @@
 
 Living checkpoint file so work can resume in a new session. Newest entries first.
 
+## 2026-12-02 08:50 — app verified, report and slides printed (resumable checkpoint)
+- FIXED (app): clicking "Find similar songs" after typing favorites froze Discover in an infinite render loop
+  (URL → state → URL; parsing the URL always produced a new seeds array). The store now ignores no-op updates
+  (unit test `tests/unit/store.test.ts`). Found by the E2E suite on the production build.
+- FIXED (charts): long category labels were clipped (catalog funnel on the slide and Findings page); charts now
+  wrap labels to the space they get, stack two-panel figures on phones, and fig5 shows two-decimal values above
+  the dots. Deck captions and the limits slide fit the 1600×900 stage; the results slide states p = 0.217, not significant.
+- DONE: production build; vitest 208, pytest 75, Playwright 19/19 (desktop, mobile, projector) on the local build.
+  Local latency (results/latency_local.json): search median 182 ms (incl. 120 ms typing pause), recommendations
+  212 ms first time / 28 ms repeated. Report PDF 9 pages; slides PDF 9 pages; screenshots in docs/report/img.
+- NOTE: figures.py took 11–33 min under heavy machine load (normally ~20 s). Limits text was corrected in figures.py
+  and applied to both findings.json copies to avoid another run; a rebuild reproduces the same text.
+- NEXT: commit → push main → deploy gh-pages → enable Pages → data-v1 release → verify live site signed out →
+  live latency → fresh-clone link check.
+
+## 2026-12-02 02:30 — models evaluated, placeholders removed, export fixed
+- DONE build_features → evaluate → build_neighbors → probes → figures → audit_tables on the final served catalog
+  (792,179 entries; 778,375 can seed). Validation chose M3 co-listening SVD (k=128). Test: M3 Recall@10 0.82%
+  vs popularity 0.74%; pre-registered Wilcoxon p = 0.217 (not significant), reported as found.
+- FIXED: MusicBrainz placeholders ([unknown]/[no artist]… artists by MBID, [untitled]/[silence] titles) were being served;
+  23,102 placeholder version groups are now excluded. First-run numbers kept in results/eval/evaluation_run1_with_placeholders.json
+  and disclosed as a deviation.
+- FIXED: export_site search-index splitter looped forever on keys with characters above U+FFFF (sentinel bug) and grew to
+  a 24 GB footprint; sentinel is now U+10FFFF with a no-progress guard. Watchdog now tracks memory footprint, not RSS.
+- Disk: deleted regenerable intermediates (MB core/release tables, universe, AB extract, audio/tag neighbor matrices) to make
+  room; `pipeline/run_all.sh` rebuilds them.
+- NEXT: export_site/export_csv → make_docs → web build → E2E → latency → report/deck PDFs → commit/push → deploy → release → verify.
+
 ## 2026-12-02 01:58 — catalog built (resumable checkpoint)
 - MusicBrainz ingest is now two passes (disk/RAM): pass 1 core tables → `build_catalog.py --scan-only
   [--free-disk]` writes data/interim/universe.parquet + universe_ids.npy (9,746,270 candidate recordings)

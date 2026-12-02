@@ -156,6 +156,8 @@ export interface Findings {
   test: { name: string; hypothesis: string; statistic: string; effect: string; ci: string; p: string; n: string; conclusion: string } | null;
   probes: { query: string; found: string; usable: boolean; tier: string; duplicates: number; note: string }[];
   limits: string[];
+  /** Exploratory Kruskal–Wallis test of tempo across the 10 most common genre tags (epsilon2 = effect size). */
+  genreTest?: { H: number; p: number; epsilon2: number; groups: number; n: number } | null;
   performance?: Performance | null;
   demoSnapshot?: DemoSnapshot | null;
 }

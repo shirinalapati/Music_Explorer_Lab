@@ -49,8 +49,19 @@ export function getState() {
   return state;
 }
 
+function unchanged(s: AppState, p: Partial<AppState>): boolean {
+  return (Object.keys(p) as (keyof AppState)[]).every((k) => {
+    const a = s[k], b = p[k];
+    if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => x === b[i]);
+    return a === b;
+  });
+}
+
 export function setState(patch: Partial<AppState> | ((s: AppState) => Partial<AppState>)) {
   const p = typeof patch === "function" ? patch(state) : patch;
+  // No-op patches must not notify: the URL <-> state sync (Discover/Explore write the URL, App reads it
+  // back) would otherwise loop forever, because parsing the URL always yields a fresh seeds array.
+  if (unchanged(state, p)) return;
   state = { ...state, ...p };
   try {
     sessionStorage.setItem(SKEY, JSON.stringify(state));

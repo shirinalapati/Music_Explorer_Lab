@@ -53,9 +53,9 @@ def table_stats(name, path, key, unit):
 def examples():
     s = pl.scan_parquet(PROCESSED / "served.parquet")
     out = {}
-    c = pl.scan_parquet(PROCESSED / "catalog_full.parquet")
+    c = pl.scan_parquet(PROCESSED / "catalog_full.parquet") if (PROCESSED / "catalog_full.parquet").exists() else None
     # 0. placeholders that the served catalog excludes (special-purpose artists / titles gather unrelated recordings)
-    out["placeholders_excluded"] = (c.filter(pl.col("first_artist_name").is_in(["[unknown]", "[no artist]", "[traditional]", "[dialogue]", "[theatre]"])
+    out["placeholders_excluded"] = [] if c is None else (c.filter(pl.col("first_artist_name").is_in(["[unknown]", "[no artist]", "[traditional]", "[dialogue]", "[theatre]"])
                                              | pl.col("name").str.to_lowercase().is_in(["[untitled]", "[unknown]", "[silence]"]))
                                     .sort("n_member_recordings", descending=True).head(5)
                                     .select(["name", "credit", "version", "n_member_recordings"]).collect().to_dicts())
@@ -85,12 +85,19 @@ def examples():
     nn = a.select([pl.col(c).null_count() for c in feats]).collect().row(0, named=True)
     out["unknown_feature_values_among_audio"] = {c: {"unknown": int(nn[c]), "pct": round(100 * nn[c] / n, 3)} for c in feats}
     # 6b. values stored at the 16-bit ceiling (65535): the true value is only known to be at least that large
-    abf = pl.scan_parquet(INTERIM / "ab_features.parquet")
-    u16 = [c for c, t in abf.collect_schema().items() if str(t) == "UInt16" and c not in ("n_sub", "key_votes", "key_n")]
-    sat = abf.select([(pl.col(c) == 65535).sum().alias(c) for c in u16]).collect().row(0, named=True)
-    out["saturated_at_storage_limit"] = {c: int(v) for c, v in sat.items() if v}
+    if (INTERIM / "ab_features.parquet").exists():
+        abf = pl.scan_parquet(INTERIM / "ab_features.parquet")
+        u16 = [c for c, t in abf.collect_schema().items() if str(t) == "UInt16" and c not in ("n_sub", "key_votes", "key_n")]
+        sat = abf.select([(pl.col(c) == 65535).sum().alias(c) for c in u16]).collect().row(0, named=True)
+        out["saturated_at_storage_limit"] = {c: int(v) for c, v in sat.items() if v}
+    else:  # extract deleted to save disk: keep the last measured counts
+        import json
+        prev = RESULTS / "audit" / "tables_audit.json"
+        out["saturated_at_storage_limit"] = json.loads(prev.read_text())["examples"].get("saturated_at_storage_limit", {}) if prev.exists() else {}
     sv = s.select([(pl.col(c) == 65535).sum().alias(c) for c in ("danceability", "dynamic_complexity", "onset_rate", "bpm")]).collect().row(0, named=True)
     out["saturated_in_served"] = {c: int(v) for c, v in sv.items()}
+    # 6c. release years after the data snapshot (MusicBrainz lists announced releases with future dates)
+    out["future_year_entries"] = s.filter(pl.col("group_first_year") > 2026).select(pl.len()).collect().item()
     # 7. version labels in the served catalog
     out["served_version_labels"] = {(r["version"] or "default"): r["len"] for r in
                                     s.group_by("version").len().sort("len", descending=True).collect().to_dicts()}
@@ -127,8 +134,15 @@ def descriptive():
 
 def main():
     t0 = time.time()
+    import json
+    prev_path = RESULTS / "audit" / "tables_audit.json"
+    prev = {t["name"]: t for t in json.loads(prev_path.read_text())["tables"]} if prev_path.exists() else {}
     tabs = []
     for name, path, key, unit in TABLES:
+        present = glob.glob(path) if isinstance(path, str) else Path(path).exists()
+        if not present and name in prev:  # intermediate deleted to save disk: keep the last measured stats
+            tabs.append({**prev[name], "note": "measured in an earlier run; the intermediate file was later deleted to save disk"})
+            continue
         tabs.append(table_stats(name, path, key, unit))
         log(f"{name}: {tabs[-1]['rows']:,} rows, {tabs[-1]['columns']} columns, {tabs[-1]['duplicate_key_rows']:,} duplicate keys ({time.time()-t0:.0f}s)")
     write_json(RESULTS / "audit" / "tables_audit.json", {"tables": tabs, "examples": examples(), "descriptive": descriptive(), "seconds": round(time.time() - t0)})

@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Music Explorer — Final Report</title><style>
+@page { size: Letter; }
+body { font-family: Georgia, 'Times New Roman', serif; font-size: 10.6pt; line-height: 1.42; color: #1b1f27; max-width: 7.0in; margin: 0 auto; }
+h1 { font-family: Inter, Helvetica, Arial, sans-serif; font-size: 21pt; margin: 0 0 4pt; color: #14213d; }
+h2 { font-family: Inter, Helvetica, Arial, sans-serif; font-size: 13.5pt; margin: 16pt 0 5pt; color: #14213d; border-bottom: 1px solid #d6dae2; padding-bottom: 2pt; break-after: avoid; }
+h3 { font-family: Inter, Helvetica, Arial, sans-serif; font-size: 11pt; margin: 11pt 0 3pt; color: #14213d; break-after: avoid; }
+p { margin: 0 0 6pt; } ul, ol { margin: 0 0 6pt; padding-left: 18pt; } li { margin: 1pt 0; }
+.byline { font-family: Inter, Helvetica, Arial, sans-serif; color: #4b5565; font-size: 10pt; margin-bottom: 10pt; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 4pt 0 8pt; break-inside: avoid; font-family: Inter, Helvetica, Arial, sans-serif; }
+th, td { border-bottom: 1px solid #dfe3ea; padding: 2.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: #f1f3f7; font-weight: 650; }
+img { max-width: 100%; display: block; margin: 4pt auto 2pt; }
+p:has(> img) { break-inside: avoid; margin-bottom: 2pt; }
+em.cap, .cap { display: block; font-size: 8.8pt; color: #4b5565; font-style: normal; margin: 0 0 9pt; text-align: left; }
+code { font-size: 8.8pt; background: #f4f5f8; padding: 0 2pt; border-radius: 2pt; }
+a { color: #0b5394; text-decoration: none; }
+blockquote { margin: 4pt 0 8pt; padding: 4pt 10pt; border-left: 3px solid #e8743b; background: #fbf4ef; }
+.pb { break-before: page; }
+h1, h2, h3, p:has(+ ul), p:has(+ ol), p:has(+ table) { break-after: avoid; }
+li, tr, img { break-inside: avoid; }
+</style></head><body><h1>Music Explorer: Personalized Music Discovery</h1>
+<p class="byline">Final report · Shirin Alapati · CS 133 Introduction to Data Visualization · San José State University · December 3, 2026<br>
+Live app: <a href="https://shirinalapati.github.io/Music_Explorer_Lab/">https://shirinalapati.github.io/Music_Explorer_Lab/</a> · Code and data: <a href="https://github.com/shirinalapati/Music_Explorer_Lab">https://github.com/shirinalapati/Music_Explorer_Lab</a></p>
+
+<h2>1. Executive summary</h2>
+<p><strong>Question.</strong> When I name several songs I like, which other songs are good candidates, what makes them similar, and what do I
+trade for more variety?</p>
+<p><strong>What I built.</strong> Music Explorer is a public website. A visitor picks one to five favorite songs and gets ten other recordings,
+each with the evidence behind the match. The ranking runs in the browser on precomputed neighbors. A variety control shows
+what changes when the list is pushed away from the closest matches, and a linked map shows the neighborhood. It needs no
+account. Spotify is not used for data, features or recommendations.</p>
+<p><strong>Data.</strong> I joined three open sources on MusicBrainz recording IDs:</p>
+<ul>
+<li>MusicBrainz, for identity, credits, versions and years;</li>
+<li>AcousticBrainz, for tempo, key, loudness and other measurements, collected until 2022;</li>
+<li>ListenBrainz, for 8,698,114 public listens by 30,528 pseudonymous users from 2026-11-17 to 2026-12-02.</li>
+</ul>
+<p>The served catalog has <strong>792,179 distinct recordings</strong>. Versions are counted once and re-releases are collapsed.
+<strong>778,375 (98%)</strong> of them can seed recommendations.</p>
+<p><strong>Key findings.</strong></p>
+<ul>
+<li><strong>Co-listening ranks best on held-out listening, but not significantly.</strong> A co-listening model (truncated SVD) was chosen on a
+  validation period. On the later test week, it put 0.82% of each listener's next new songs in its top 10,
+  against 0.74% for a popularity baseline. The pre-registered Wilcoxon test is not significant (p = 0.217).</li>
+<li><strong>Variety has a measurable cost.</strong> Raising variety from 0 to 1 lowers similarity among the picks from 0.11 to
+  0.04 and raises distinct artists from 8.1 to 9.6, while held-out recall falls from 0.76% to
+  0.46%.</li>
+</ul>
+<p><strong>Recommendation.</strong> Use co-listening when a song has enough listeners, and measured sound when it doesn't. Always show the
+evidence, and keep variety as the user's choice, not a hidden default.</p>
+<h2>2. Data preparation</h2>
+<p><strong>What counts as a song.</strong> Most of the work was deciding when two rows are the same recording.</p>
+<ul>
+<li>A MusicBrainz <em>recording</em> is one performance or mix. The same recording appears on many releases.</li>
+<li>I group recordings into <strong>version groups</strong>: same artist credit, same title (after removing version words such as
+  "2011 Remaster") and same version label. Re-releases collapse into one entry, while live, remix, acoustic, demo, instrumental,
+  extended and edit versions stay separate, labeled entries.</li>
+<li>A <strong>song group</strong> holds all versions of one song by one artist. The app never recommends two entries of one song group, and never
+  recommends a version of a favorite.</li>
+<li>An ISRC merges two song groups only when the first artist matches and the lengths are within two seconds.</li>
+<li>There is no fuzzy matching anywhere: a fuzzy match could silently merge a cover or a different song with the same title.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AcousticBrainz submissions → distinct recordings (median of repeat measurements)</td>
+<td>29,460,584</td>
+<td>7,564,215</td>
+</tr>
+<tr>
+<td>Recordings still in MusicBrainz, following merges (780,698 via redirects; 18,766 deleted)</td>
+<td>7,564,215</td>
+<td>6,882,514</td>
+</tr>
+<tr>
+<td>MusicBrainz recordings → universe (has audio or appears in ListenBrainz)</td>
+<td>41,212,734</td>
+<td>9,744,226</td>
+</tr>
+<tr>
+<td>Universe → version groups (re-releases collapsed)</td>
+<td>9,744,226</td>
+<td>6,959,449</td>
+</tr>
+<tr>
+<td>Placeholder entries removed (23,102: [unknown] or [no artist] credits, [untitled] titles)</td>
+<td>6,959,449</td>
+<td>6,936,347</td>
+</tr>
+<tr>
+<td>Served catalog (all songs with ≥ 5 listeners + audio songs by popularity + tagged songs)</td>
+<td>6,936,347</td>
+<td>792,179</td>
+</tr>
+</tbody>
+</table>
+<p><span class="cap">Table 1. Cleaning funnel. Every count is generated from the pipeline's audit files (<a href="https://github.com/shirinalapati/Music_Explorer_Lab/blob/main/docs/data-audit.md">docs/data-audit.md</a>).</span></p>
+<p><strong>Cleaning decisions and why.</strong></p>
+<ul>
+<li><strong>Repeat measurements.</strong> 3,586,433 recordings were measured more than once by AcousticBrainz. I use the median of each
+  numeric feature and the most common key. When tempo readings disagree by more than 4% (296,127 recordings,
+  usually half- or double-time readings), the recording is flagged rather than dropped.</li>
+<li><strong>Missing and impossible values.</strong> Impossible values (tempo ≤ 0 or above 250 BPM, loudness outside 0–1, tuning outside
+  400–480 Hz) become <em>unknown</em>. A missing feature is never treated as zero: distances use only the features both songs have.</li>
+<li><strong>Listening data.</strong> Before counting, listens imported from Spotify, from Last.fm or by the archive importer are removed.
+  The rest are matched to version groups by the client's recording ID, or by an exact (artist, title) key that resolves to one
+  version. 8,253 ambiguous keys were rejected instead of guessed, and 76.9% of kept listens matched.</li>
+<li><strong>Placeholders.</strong> An audit example exposed MusicBrainz placeholders. The worst was “Unknown” credited to [unknown] (3,120 unrelated recordings), grouped as if
+  it were one song. All 23,102 placeholder entries are excluded from the served catalog.</li>
+<li><strong>Privacy.</strong> Users are numbered pseudonymously, no usernames or histories leave the pipeline, and listener counts below 5 are
+  published as 0.</li>
+</ul>
+<p><strong>Served catalog.</strong> Static hosting limits how much can be published. I serve:</p>
+<ul>
+<li>every version with at least 5 listeners;</li>
+<li>the 520,000 most popular versions with audio;</li>
+<li>120,000 versions without audio that have tags or listeners.</li>
+</ul>
+<p>5,389,672 versions with audio were left out. This selection favors well-known songs (Section 8).</p>
+<h2>3. Descriptive statistics and exploratory findings</h2>
+<p>The 618,080 served recordings with audio have a median tempo of 123 BPM (IQR 103–140, range
+56–207). 40% are in a minor key, and the median earliest release year is 2007
+(IQR 1993–2017). Listening is very uneven: the median user has 97 listens in the window
+(75th percentile 248, maximum 46,828). The most listened song has 758 distinct listeners,
+while the 99th percentile has 43. These heavy tails are why I use medians, rank-based tests and per-listener
+averages throughout.</p>
+<p><strong>Genre and era (exploratory, as pre-registered).</strong> Among the 10 most common genre tags, median tempo ranges from 100 BPM (hip hop) to 130 BPM (classical). Kruskal–Wallis H = 11,663, p &lt; 0.001, ε² = 0.039 (small effect): genre accounts for little of the variation in tempo, so a song's genre says little about its tempo. Counting each artist once per genre (35,128 artist–genre medians) gives ε² = 0.060 (small), the same size of effect, so prolific artists do not drive it. By decade: Median tempo by decade stays between 120 BPM (1950s) and 125 BPM (1970s); Kruskal–Wallis H = 790, p &lt; 0.001, ε² = 0.001 (negligible): release era explains almost none of the variation in tempo. Median loudness consistency rises from 0.67 in the 1950s to 0.87 in 2020–22 (peak 0.90, 2000s), and the intervals do not overlap: newer recordings in this catalog tend to have less dynamic range, in line with the widely reported "loudness war".
+These tests were labeled exploratory and are not corrected for multiple testing. With samples this large, the p-values are
+uninformative, so the effect sizes (ε²) carry the conclusion: a song's genre or decade says little about its tempo.</p>
+<h2>4. Visual story</h2>
+<p>The seven static figures follow the question. Each one has a written insight, a design rationale, accessibility notes and a way
+it could be misread (<a href="https://github.com/shirinalapati/Music_Explorer_Lab/blob/main/docs/figures.md">docs/figures.md</a>). The same charts are interactive on the site's
+Findings page.</p>
+<ol>
+<li><strong>Coverage funnel.</strong> How many distinct recordings survive each step and have usable evidence.</li>
+<li><strong>Tempo distribution.</strong> Tempo estimates for 618,080 recordings peak around 128 BPM (median 123); 9% are below 90 BPM. Repeat measurements of the same recording disagreed by more than 4% for 296,127 of 7,564,215 recordings (4%), so tempo is compared on a log scale, where a song at 70 BPM and one at 140 BPM are a fixed step apart rather than 70 BPM apart.</li>
+<li><strong>Tempo vs danceability (density).</strong> Across 618,080 recordings the danceability score is highest around 92 BPM (median 1.15) and lower for slow and very fast tempos: the relationship is curved, not a straight line (Spearman ρ = -0.10). That's one reason the model uses several features instead of tempo alone.</li>
+<li><strong>Tempo by genre tag</strong>, with n and 95% intervals (Section 3).</li>
+<li><strong>Models on held-out listening</strong> (Section 6).</li>
+<li><strong>What variety costs</strong> (Section 6).</li>
+<li><strong>Tempo and loudness by decade</strong> (Section 3).</li>
+</ol>
+<p><img alt="Coverage funnel" src="../../results/figures/fig1_funnel.png" />
+<span class="cap">Figure 1. From raw measurements to distinct recordings (log scale). The last bar, in gray, is the served subset.</span></p>
+<p><img alt="Tempo versus danceability density" src="../../results/figures/fig3_dance_tempo.png" />
+<span class="cap">Figure 3. Tempo vs danceability: a log-density heat map with the median danceability per tempo bin. A density plot is used because 600,000 dots would hide the structure.</span></p>
+<h2>5. The interactive dashboard and what it reveals</h2>
+<p>The site has four pages:</p>
+<ul>
+<li><strong>Discover</strong> is the listener's view: search, favorites, ten results, explanations and the variety controls.</li>
+<li><strong>Explore</strong> is a linked similarity map. It is a PCA of the songs on screen, and it reports how much variance the two axes keep.
+  Clicking a point opens a side-by-side feature comparison.</li>
+<li><strong>Findings</strong> holds the interactive charts, the model comparison, the probes and the measured site performance.</li>
+<li><strong>Methods</strong> explains how the ranking works.</li>
+</ul>
+<p>Presentation Mode (audience view, presenter view and print view) runs from the same build.</p>
+<p>The interactions reveal things a static chart can't:</p>
+<ul>
+<li><strong>Why a song was picked.</strong> Each "Why this song?" panel names the favorite it matched, the evidence (measured sound,
+  co-listening or tags), shared tags, the shared-listener count when it is at least 5, and tempo and key in real units, for
+  example "relative keys" or "half-time".</li>
+<li><strong>What variety changes.</strong> Moving the variety control reports which songs entered and left the list, and how distinct artists
+  and similarity changed.</li>
+<li><strong>Where the map misleads.</strong> Two songs that look close on the map can be far apart in the full feature space. The page says so
+  and reports how much variance the map keeps.</li>
+</ul>
+<p><img alt="Discover page with results and an explanation" src="img/discover.png" />
+<span class="cap">Screenshot. Discover: three demo tracks, ten results and one opened explanation.</span></p>
+<h2>6. Recommendation models and evaluation</h2>
+<p><strong>Models.</strong> The same ranking code combines favorites, applies exclusions and handles variety. Only the neighbor lists differ:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Model</th>
+<th>Neighbors of a favorite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0</td>
+<td>Popularity baseline</td>
+<td>the most-listened songs in the training period (the same for everyone)</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>Genre-tag kNN</td>
+<td>TF-IDF of MusicBrainz genre tags → SVD → cosine</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>Audio kNN</td>
+<td>exact nearest neighbors in nine standardized audio dimensions; key placed on the circle of fifths</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>Co-listening SVD</td>
+<td>truncated SVD of the users × songs matrix of log play counts; cosine of item factors</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>Hybrid</td>
+<td>α · co-listening + (1 − α) · audio over both neighbor lists</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Protocol (pre-registered before scoring).</strong></p>
+<ul>
+<li><strong>Split.</strong> Training used listens before November 28, 2026; the test used listens after it. Hyperparameters were tuned on a
+  validation split inside the training period (5,000 sampled listeners).</li>
+<li><strong>Test listeners.</strong> 20,309 listeners had at least 3 songs in training and at least one new song in the test week.</li>
+<li><strong>Favorites and answers.</strong> Each listener's favorites are their 3 most-played training songs. The answers are songs they played
+  in the test week and never before (median 22 per listener).</li>
+<li><strong>Fairness.</strong> All models share the same favorites, exclusions and catalog.</li>
+</ul>
+<p>The validation period chose <strong>M3 with SVD rank 128</strong> (validation NDCG@10 0.0088, against 0.0078
+for the best hybrid and 0.0013 for audio alone).</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Recall@10 (95% CI)</th>
+<th>NDCG@10</th>
+<th>Distinct artists</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0 Popularity</td>
+<td>0.74% (0.69%–0.78%)</td>
+<td>0.0074</td>
+<td>8.00</td>
+<td>0.0%</td>
+</tr>
+<tr>
+<td>M1 Genre tags</td>
+<td>0.71% (0.66%–0.77%)</td>
+<td>0.0082</td>
+<td>6.70</td>
+<td>11.4%</td>
+</tr>
+<tr>
+<td>M2 Audio</td>
+<td>0.11% (0.09%–0.12%)</td>
+<td>0.0011</td>
+<td>9.60</td>
+<td>14.2%</td>
+</tr>
+<tr>
+<td><strong>M3 Co-listening (default)</strong></td>
+<td><strong>0.82% (0.76%–0.88%)</strong></td>
+<td>0.0090</td>
+<td>8.12</td>
+<td>7.2%</td>
+</tr>
+<tr>
+<td>M4 Hybrid</td>
+<td>0.75% (0.69%–0.80%)</td>
+<td>0.0081</td>
+<td>8.52</td>
+<td>11.4%</td>
+</tr>
+</tbody>
+</table>
+<p><span class="cap">Table 2. Held-out test, 20,309 listeners. Intervals are 95% bootstrap intervals over listeners. Coverage is the share of the served catalog recommended to at least one listener.</span></p>
+<p><strong>Confirmatory test.</strong></p>
+<ul>
+<li><strong>Unit of analysis.</strong> The listener. Pairing removes differences between listeners, and each listener counts once.</li>
+<li><strong>Choice of test.</strong> Per-listener recall is mostly zeros and very skewed, so I pre-registered a two-sided Wilcoxon signed-rank test.</li>
+<li><strong>Result.</strong> W = 1,015,884, <strong>p = 0.217</strong>, n = 20,309.</li>
+<li><strong>Effect size.</strong> Mean difference +0.09 percentage points (95% bootstrap CI +0.02 to +0.16);
+  rank-biserial r = 0.035.</li>
+<li><strong>Conclusion.</strong> Not statistically significant: the pre-registered Wilcoxon test gives p = 0.217, above α = 0.05. 90% of listeners get the same score from both methods (usually zero hits). Among the rest, 996 do better with the default and 1,050 do better with the baseline. The bootstrap interval for the mean difference (+0.02 to +0.16 points) is above zero, so the default's wins are larger on average. Still, because wins and losses are close to even, this is at most a small, inconsistent advantage.</li>
+</ul>
+<p>In listener terms, the default's top ten contained fewer than one extra next-played song per hundred listeners, compared with
+the popularity list. The difference is too inconsistent to call reliable.</p>
+<p><strong>Why audio scored lowest.</strong> The test rewards songs people actually played next, which favors co-listening and popularity. Audio
+similarity finds songs that <em>sound</em> alike, which a listener may never have encountered. So a low score here does not show that
+those songs are bad suggestions. This is the main limit of using held-out listening as a proxy for liking.</p>
+<p><strong>By support level (descriptive).</strong> Results depend on how much evidence a listener's favorites have:</p>
+<table>
+<thead>
+<tr>
+<th>Favorites with both audio and ≥ 5 listeners</th>
+<th>Listeners</th>
+<th>Default</th>
+<th>Baseline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All three</td>
+<td>4,543</td>
+<td>0.80%</td>
+<td>1.01%</td>
+</tr>
+<tr>
+<td>Some</td>
+<td>9,713</td>
+<td>0.76%</td>
+<td>0.80%</td>
+</tr>
+<tr>
+<td>None</td>
+<td>6,053</td>
+<td>0.94%</td>
+<td>0.43%</td>
+</tr>
+</tbody>
+</table>
+<p>The popularity list does well for listeners whose favorites are mainstream. Co-listening helps most for listeners whose favorites
+are newer or less measured.</p>
+<p><img alt="Model comparison" src="../../results/figures/fig5_models.png" />
+<span class="cap">Figure 5. Recall@10 with 95% intervals for each model on the held-out week.</span></p>
+<p><img alt="What variety costs" src="../../results/figures/fig6_tradeoff.png" />
+<span class="cap">Figure 6. What variety costs (2,000 test listeners). At variety 0.5: recall 0.54%, 9.6 distinct artists, similarity 0.05.</span></p>
+<h2>7. A success case, a weak match and an unavailable favorite</h2>
+<p><strong>Success.</strong> The rehearsal set contains three labeled demo tracks: “One More Time” — Daft Punk · “Alone” — Marshmello · “Levels” — Avicii. It returns ten songs from 8
+artists. The first is “Walk Thru Fire” — Vicetone feat. Meron Ryan, closest to Alone — Marshmello (similarity 0.99, evidence:
+co-listening). With variety at 0.6, 8 of the ten change and the list covers
+10 artists. A contrasting demo set (Take Five — The Dave Brubeck Quartet · Jolene — Dolly Parton · Smells Like Teen Spirit — Nirvana) starts with Come as You Are — Nirvana (1991); Tiny Dancer — Elton John (1971); An Ocean in Between the Waves — The War on Drugs (2014). It shares
+no songs with the first set, so the two neighborhoods are distinct and each can be explained. Newer songs work too:
+"BIRDS OF A FEATHER" (2024) has no measured audio, but it seeds through co-listening (listeners + tags). Its first results
+are WILDFLOWER — Billie Eilish (2024); everything i wanted — Billie Eilish (2019); Forever With Me — Conan Gray (2024).</p>
+<p><strong>Weak match.</strong> "Take Five" by the Dave Brubeck Quartet seeds through co-listening, and its first results are
+An Ocean in Between the Waves — The War on Drugs (2014); Quiet — The Smashing Pumpkins (1992); Business Time — Flight of the Conchords (2004). These are songs a few of the same listeners played, not jazz. With a small, self-selected group of
+listeners, co-listening reflects personal playlists as much as musical kinship. The explanation panel labels the evidence, so
+the user can see why.</p>
+<p><strong>Unavailable favorite.</strong> Some songs are in the catalog but have no measured audio, fewer than 5 listeners and no usable tags,
+for example “My Boy Lollipop” — Millie Small. The app does not invent neighbors for them. It says the song can't be used and offers usable songs
+by the same artist. If a song is not in the catalog, the app never substitutes a different song with the same name. All
+18 of 18 smoke-test songs were found and 18 can seed. They cover mainstream and niche
+artists, 1959 to 2024 releases, a cover that shares a title with the original ("Hurt") and several genres.</p>
+<h2>8. Bias, limitations and ethics</h2>
+<ul>
+<li><strong>Age of the acoustic data.</strong> AcousticBrainz stopped collecting in 2022. 84,244 of 92,466 served songs from 2023
+  or later can still seed, almost all through co-listening, and their explanations can't compare sound.</li>
+<li><strong>Who the listeners are.</strong> ListenBrainz users chose to publish their listening. They are not a sample of all listeners, and
+  the co-listening neighbors carry their tastes.</li>
+<li><strong>Selection and popularity bias.</strong> The served catalog keeps every co-listened song but only the most popular audio songs, so
+  5,389,672 lesser-known versions with audio are missing. The popularity baseline is strong partly because the test
+  rewards what people already play.</li>
+<li><strong>Artist and genre representation.</strong> Genre tags are volunteer-entered and uneven, and many come only from the artist rather than
+  the recording. Prolific artists contribute many songs: an artist-level check (one value per artist and genre) gives
+  ε² = 0.060, against 0.039 per song.</li>
+<li><strong>Missing features.</strong> 13,804 served entries can't seed at all (13,763 of them have no audio, listeners or tags), and many others rely on one kind of evidence.</li>
+<li><strong>Version ambiguity.</strong> Version labels come from titles and comments, so an unlabeled live recording can pass as the studio take.
+  Generic titles such as "Intro" can merge different tracks by one artist.</li>
+<li><strong>Projection distortion.</strong> The 2-D map is a picture of the neighborhood, not the ranking, and it says how much variance it keeps.</li>
+<li><strong>Subjective taste.</strong> Similarity is not enjoyment. The app never shows a probability of liking a song, and held-out listening is
+  only a proxy.</li>
+<li><strong>Privacy and terms.</strong> Only aggregated, pseudonymous counts are published. Spotify was not used because its developer terms forbid
+  using its content in machine-learning models.</li>
+</ul>
+<h2>9. Recommendations and what I learned</h2>
+<p><strong>Recommendations.</strong></p>
+<ol>
+<li>Use co-listening for songs with enough listeners, measured sound otherwise, and genre tags only as a labeled last resort.</li>
+<li>Show the evidence for every pick.</li>
+<li>Keep variety as an explicit control that reports what changed.</li>
+<li>To learn whether people <em>like</em> the picks, run a blind, randomized listener study. Held-out listening can't answer that.</li>
+</ol>
+<p><strong>What I learned.</strong></p>
+<ul>
+<li>Most of the effort went into identity: which rows are the same recording, which IDs were merged, and which "songs" are
+  placeholders. One audit example (a "song" with thousands of recordings) changed the served catalog.</li>
+<li>Missing must stay missing; a zero would have invented matches.</li>
+<li>A simple popularity baseline is hard to beat on a next-listen test, and that result is worth reporting honestly.</li>
+</ul>
+<h2>10. Deviations, reproducibility and credits</h2>
+<p><strong>Deviations from the plan.</strong></p>
+<ul>
+<li>The listening window ran 2026-11-17 to 2026-12-02; the plan said "roughly" November 18 to December 1.</li>
+<li>Validation used a 5,000-listener sample.</li>
+<li>The served catalog includes songs with ≥ 5 listeners over the whole window, including the test week. All models share that
+  catalog.</li>
+<li>Placeholders were removed after a first scoring run (default 0.84% vs baseline 0.74%, p = 0.096), and
+  all models were re-scored. No model setting changed between the runs.</li>
+</ul>
+<p><strong>Reproducibility.</strong></p>
+<ul>
+<li>One command (<code>bash scripts/quickstart.sh</code>) downloads the checked data bundle and serves the app.</li>
+<li><code>pipeline/run_all.sh</code> rebuilds everything from the public dumps. Dependency versions are locked.</li>
+<li>The cleaned CSV (with SHA-256), source checksums, a data dictionary and tests are in the repository and its <code>data-v1</code> release.</li>
+<li>The site serves 792,179 entries as 3,977 static files (450 MB). Measured in Chrome against the local production build (vite preview) (10 searches, 5 favorite sets, 2026-12-02): search median 182 ms (including the 120 ms pause after typing); recommendations median 212 ms the first time and 28 ms when repeated.</li>
+</ul>
+<p><strong>Peer usability.</strong> A usability kit is ready in <code>docs/usability/</code>: four tasks, an anonymous feedback template and a revision log.
+The sessions have not been run yet, so no feedback is reported here.</p>
+<p><strong>Data credits.</strong> MusicBrainz (core data CC0; genre tags CC BY-NC-SA 3.0), AcousticBrainz (CC0) and ListenBrainz (CC0), all by the
+MetaBrainz Foundation. Results built 2026-12-02.</p></body></html>

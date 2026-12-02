@@ -1,0 +1,238 @@
+{
+  "rows": [
+    {
+      "query": "Alone \u2014 Marshmello",
+      "found": "Alone \u2014 Marshmello (2016)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 1,
+      "note": "2 served entries (default, remix); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Spectrum \u2014 Zedd feat. Matthew Koma (2012)",
+        "No Rest \u2014 Vicetone (2021)",
+        "The Pretender \u2014 Infected Mushroom (2012)"
+      ]
+    },
+    {
+      "query": "One More Time \u2014 Daft Punk",
+      "found": "One More Time \u2014 Daft Punk (2000)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 4,
+      "note": "5 served entries (default, edit, extended, live, remix); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Digital Love \u2014 Daft Punk (2001)",
+        "Voyager \u2014 Daft Punk (2001)",
+        "Mundungus \u2014 Psychedelic Porn Crumpets (2019)"
+      ]
+    },
+    {
+      "query": "BIRDS OF A FEATHER \u2014 Billie Eilish",
+      "found": "BIRDS OF A FEATHER \u2014 Billie Eilish (2024)",
+      "usable": true,
+      "tier": "listeners + tags",
+      "duplicates": 1,
+      "note": "2 served entries (default, live); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "WILDFLOWER \u2014 Billie Eilish (2024)",
+        "everything i wanted \u2014 Billie Eilish (2019)",
+        "Forever With Me \u2014 Conan Gray (2024)"
+      ]
+    },
+    {
+      "query": "Levels \u2014 Avicii",
+      "found": "Levels \u2014 Avicii (2011)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 3,
+      "note": "4 served entries (default, edit, instrumental, remix); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Promises \u2014 NERO (2011)",
+        "Adagio for Strings \u2014 Ti\u00ebsto (2004)",
+        "Sandstorm (original mix) \u2014 Darude (1999)"
+      ]
+    },
+    {
+      "query": "Titanium \u2014 David Guetta",
+      "found": "Titanium \u2014 David Guetta feat. Sia (2011)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 2,
+      "note": "3 served entries (default, extended, remix); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Price Tag \u2014 Jessie J feat. B.o.B (2011)",
+        "My Way \u2014 Calvin Harris (2016)",
+        "I Took a Pill in Ibiza (SeeB remix) \u2014 Mike Posner (2015) [remix]"
+      ]
+    },
+    {
+      "query": "Blinding Lights \u2014 The Weeknd",
+      "found": "Blinding Lights \u2014 The Weeknd (2019)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 4,
+      "note": "5 served entries (default, instrumental, live, remix); 1 extra entry with the same version label (see report); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Save Your Tears \u2014 The Weeknd (2019)",
+        "I Feel It Coming \u2014 The Weeknd featuring Daft Punk (2016)",
+        "Buscando en la basura \u2014 La Fuga (2005)"
+      ]
+    },
+    {
+      "query": "Midnight City \u2014 M83",
+      "found": "Midnight City \u2014 M83 (2011)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 1,
+      "note": "2 served entries (default, remix); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Shooting Stars \u2014 Bag Raiders (2008)",
+        "What You Know \u2014 Two Door Cinema Club (2010)",
+        "Clouds \u2014 BUNT. & Nate Traveller (2023)"
+      ]
+    },
+    {
+      "query": "Get Lucky \u2014 Daft Punk",
+      "found": "Get Lucky \u2014 Daft Punk feat. Pharrell Williams & Nile Rodgers (2013)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 3,
+      "note": "4 served entries (default, edit, live, remix); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Instant Crush \u2014 Daft Punk feat. Julian Casablancas (2013)",
+        "Lose Yourself to Dance \u2014 Daft Punk feat. Pharrell Williams (2013)",
+        "A Kiss to Build a Dream On \u2014 Amber Rubarth (2012)"
+      ]
+    },
+    {
+      "query": "Take Five \u2014 The Dave Brubeck Quartet",
+      "found": "Take Five \u2014 The Dave Brubeck Quartet (1959)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 2,
+      "note": "3 served entries (default, live); 1 extra entry with the same version label (see report); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "An Ocean in Between the Waves \u2014 The War on Drugs (2014)",
+        "Quiet \u2014 The Smashing Pumpkins (1992)",
+        "Business Time \u2014 Flight of the Conchords (2004)"
+      ]
+    },
+    {
+      "query": "Jolene \u2014 Dolly Parton",
+      "found": "Jolene \u2014 Dolly Parton (1973)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 1,
+      "note": "2 served entries (default, live); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Tiny Dancer \u2014 Elton John (1971)",
+        "Ain\u2019t No Mountain High Enough \u2014 Marvin Gaye & Tammi Terrell (1967)",
+        "Maggie May \u2014 Rod Stewart (1971)"
+      ]
+    },
+    {
+      "query": "Smells Like Teen Spirit \u2014 Nirvana",
+      "found": "Smells Like Teen Spirit \u2014 Nirvana (1991)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 2,
+      "note": "3 served entries (default, edit, live); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Come as You Are \u2014 Nirvana (1991)",
+        "In Bloom \u2014 Nirvana (1990)",
+        "La Rage \u2014 Keny Arkana (2006)"
+      ]
+    },
+    {
+      "query": "So What \u2014 Miles Davis",
+      "found": "So What \u2014 Miles Davis (1959)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 2,
+      "note": "3 served entries (default, live); 1 extra entry with the same version label (see report); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Ohio \u2014 Crosby, Stills, Nash & Young (1970)",
+        "Alone Again Or \u2014 Love (1967)",
+        "Blue in Green \u2014 Miles Davis (1959)"
+      ]
+    },
+    {
+      "query": "Ring of Fire \u2014 Johnny Cash",
+      "found": "Ring of Fire \u2014 Johnny Cash (1963)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 2,
+      "note": "3 served entries (default, live); 1 extra entry with the same version label (see report); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Sugar, Sugar \u2014 The Archies (1969)",
+        "I Can\u2019t Help Myself (Sugar Pie, Honey Bunch) \u2014 Four Tops (1965)",
+        "That\u2019s All \u2014 Genesis (1983)"
+      ]
+    },
+    {
+      "query": "Bohemian Rhapsody \u2014 Queen",
+      "found": "Bohemian Rhapsody \u2014 Queen (1975)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 1,
+      "note": "2 served entries (default, live); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Somebody to Love \u2014 Queen (1976)",
+        "Another One Bites the Dust \u2014 Queen (1980)",
+        "Animate \u2014 Rush (1993)"
+      ]
+    },
+    {
+      "query": "Hurt \u2014 Johnny Cash",
+      "found": "Hurt \u2014 Johnny Cash (2002)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 0,
+      "note": "1 served entry (default); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Vienna \u2014 Billy Joel (1977)",
+        "Can't Take My Eyes Off You \u2014 Frankie Valli (1967)",
+        "My Way \u2014 Frank Sinatra (1969)"
+      ]
+    },
+    {
+      "query": "Espresso \u2014 Sabrina Carpenter",
+      "found": "Espresso \u2014 Sabrina Carpenter (2024)",
+      "usable": true,
+      "tier": "listeners + tags",
+      "duplicates": 1,
+      "note": "2 served entries (default, live); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Manchild \u2014 Sabrina Carpenter (2025)",
+        "Tears \u2014 Sabrina Carpenter (2025)",
+        "Maladie \u2014 Mauvais Djo (2026)"
+      ]
+    },
+    {
+      "query": "Avril 14th \u2014 Aphex Twin",
+      "found": "Avril 14th \u2014 Aphex Twin (2001)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 0,
+      "note": "1 served entry (default); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Vordhosbn \u2014 Aphex Twin (2001)",
+        "Mt Saint Michel + Saint Michaels Mount \u2014 Aphex Twin (2001)",
+        "Monochrome LCD \u2014 Mike Klubnika (2023)"
+      ]
+    },
+    {
+      "query": "Holocene \u2014 Bon Iver",
+      "found": "Holocene \u2014 Bon Iver (2011)",
+      "usable": true,
+      "tier": "audio + listeners + tags",
+      "duplicates": 0,
+      "note": "1 served entry (default); 10 recommendations from co-listening neighbors",
+      "top3": [
+        "Wash. \u2014 Bon Iver (2011)",
+        "Skinny Love \u2014 Bon Iver (2007)",
+        "The General Specific \u2014 Band of Horses (2007)"
+      ]
+    }
+  ]
+}

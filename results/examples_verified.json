@@ -1,0 +1,90 @@
+[
+  {
+    "id": "electronic-pop",
+    "label": "Electronic & pop",
+    "note": "Demo tracks chosen from the catalog (not anyone's personal favorites). One More Time \u2014 Daft Punk \u00b7 Alone \u2014 Marshmello \u00b7 Levels \u2014 Avicii",
+    "seeds": [
+      37538,
+      595427,
+      556934
+    ],
+    "verified": {
+      "n_results": 10,
+      "first3": [
+        "Walk Thru Fire \u2014 Vicetone feat. Meron Ryan (2018)",
+        "Scary Monsters and Nice Sprites \u2014 Skrillex (2010)",
+        "Crave You (Adventure Club Dubstep Remix) \u2014 Flight Facilities feat. Giselle (2010) [remix]"
+      ],
+      "all": [
+        "Walk Thru Fire \u2014 Vicetone feat. Meron Ryan (2018)",
+        "Scary Monsters and Nice Sprites \u2014 Skrillex (2010)",
+        "Crave You (Adventure Club Dubstep Remix) \u2014 Flight Facilities feat. Giselle (2010) [remix]",
+        "Glide \u2014 Stephen Walking (2018)",
+        "Digital Love \u2014 Daft Punk (2001)",
+        "Voyager \u2014 Daft Punk (2001)",
+        "Mundungus \u2014 Psychedelic Porn Crumpets (2019)",
+        "Social Candy \u2014 Psychedelic Porn Crumpets (2018)",
+        "Adagio for Strings \u2014 Ti\u00ebsto (2004)",
+        "Sandstorm (original mix) \u2014 Darude (1999)"
+      ],
+      "artists": 8,
+      "song_groups": [
+        4456846,
+        3739341,
+        3938221,
+        4244890,
+        73508,
+        73742,
+        5410526,
+        5410546,
+        2335728,
+        503445
+      ],
+      "overlap_with_other_set": 0
+    }
+  },
+  {
+    "id": "rock-country-jazz",
+    "label": "Rock, country & jazz",
+    "note": "A contrasting set of demo tracks from different genres. Take Five \u2014 The Dave Brubeck Quartet \u00b7 Jolene \u2014 Dolly Parton \u00b7 Smells Like Teen Spirit \u2014 Nirvana",
+    "seeds": [
+      151282,
+      79734,
+      4886
+    ],
+    "verified": {
+      "n_results": 10,
+      "first3": [
+        "Come as You Are \u2014 Nirvana (1991)",
+        "Tiny Dancer \u2014 Elton John (1971)",
+        "An Ocean in Between the Waves \u2014 The War on Drugs (2014)"
+      ],
+      "all": [
+        "Come as You Are \u2014 Nirvana (1991)",
+        "Tiny Dancer \u2014 Elton John (1971)",
+        "An Ocean in Between the Waves \u2014 The War on Drugs (2014)",
+        "Quiet \u2014 The Smashing Pumpkins (1992)",
+        "Business Time \u2014 Flight of the Conchords (2004)",
+        "Rocket \u2014 The Smashing Pumpkins (1992)",
+        "Ain\u2019t No Mountain High Enough \u2014 Marvin Gaye & Tammi Terrell (1967)",
+        "Maggie May \u2014 Rod Stewart (1971)",
+        "Happy Together \u2014 The Turtles (1966)",
+        "In Bloom \u2014 Nirvana (1990)"
+      ],
+      "artists": 8,
+      "song_groups": [
+        8796,
+        44852,
+        3511391,
+        608145,
+        2736792,
+        608158,
+        99581,
+        352409,
+        602644,
+        8849
+      ],
+      "overlap_with_other_set": 0
+    }
+  }
+]

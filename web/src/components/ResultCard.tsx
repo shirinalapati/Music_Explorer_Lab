@@ -49,7 +49,7 @@ export function ResultCard({ pick, seeds, manifest, recs, selected, showRankChan
     else change = { cls: "same", text: "=", why: "Same position as in the closest-matches list." };
   }
   return (
-    <li className={`result${selected ? " selected" : ""}`} data-testid="result" data-idx={r.idx} onClick={onSelect}>
+    <li className={`result${selected ? " selected" : ""}`} data-testid="result" data-idx={r.idx} data-artist={r.artistKey} onClick={onSelect}>
       <div className="result-rank" aria-hidden="true">{pick.rank}</div>
       <div className="result-body">
         <div className="result-head">

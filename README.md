@@ -1,81 +1,161 @@
 # Music Explorer — Personalized Music Discovery
 
+Name a few songs you love and get ten other recordings to try, each with the evidence behind the match:
+measured sound, independent co-listening or shared genre tags. A **variety** control shows what you
+trade for less similar picks, and a linked map lets you explore the neighborhood. No account is needed,
+and Spotify is not used.
+
+**CS 133 final project · Shirin Alapati · San José State University**
+
+| | Link |
+|---|---|
+| Live app | **https://shirinalapati.github.io/Music_Explorer_Lab/** |
+| Presentation (audience) | https://shirinalapati.github.io/Music_Explorer_Lab/#/presentation |
+| Presenter view (private notes, timer) | https://shirinalapati.github.io/Music_Explorer_Lab/#/presenter |
+| Print view (one slide per page) | https://shirinalapati.github.io/Music_Explorer_Lab/#/print |
+| Findings (charts, model comparison, probes) | https://shirinalapati.github.io/Music_Explorer_Lab/#/findings |
+| Final report (PDF) | [docs/report/Music_Explorer_Report.pdf](docs/report/Music_Explorer_Report.pdf) · source [docs/report/report.md](docs/report/report.md) |
+| Slides (PDF backup) | [docs/presentation/Music_Explorer_Slides.pdf](docs/presentation/Music_Explorer_Slides.pdf) |
+| Cleaned data (CSV) and site data bundle | [GitHub release `data-v1`](https://github.com/shirinalapati/Music_Explorer_Lab/releases/tag/data-v1) |
+
+## Results at a glance
+
+<!-- numbers:start -->
+- **792,179** distinct recordings served; **778,375** (98%) can seed recommendations.
+- Evidence: 618,080 with measured audio, 152,179 with independent co-listening (≥ 5 listeners), 84,244 released 2023 or later and usable.
+- ListenBrainz: 8,698,114 kept listens from 30,528 pseudonymous users; 76.9% matched to the catalog.
+- Held-out test (20,309 listeners): default **Co-listening SVD (k=128)** Recall@10 0.82% (0.76%–0.88%) vs popularity baseline 0.74% (0.69%–0.78%); pre-registered Wilcoxon p = 0.217 (not significant at α = 0.05).
+<!-- numbers:end -->
+
+Full numbers: [docs/results.md](docs/results.md). Figures and their write-ups: [docs/figures.md](docs/figures.md).
+
+## Try it in 60 seconds
+
+1. Open the [live app](https://shirinalapati.github.io/Music_Explorer_Lab/) (no sign-in).
+2. Type a song or artist in the search box and pick up to five favorites, or press **Try an example**.
+3. Press **Find similar songs**. You get ten other recordings, never another version of a favorite.
+4. Click a result and open **Why this song?**. It shows which favorite it matched, tempo and key in real units, shared tags and
+   the evidence tier.
+5. Move **Variety** toward "More variety" and read **What changed**. Tick **Different artists only** to exclude your favorites' artists.
+6. Press **Explore on the map →** and click a point to compare it with your favorites.
+
+### Use your own favorites
+
+Type them into the search box, or list them in a file that is never committed:
+
+```text
+# favorites.local.txt  (repository root; one "Song title | Artist" per line; lines starting with # are ignored)
+One More Time | Daft Punk
+Jolene | Dolly Parton
+Holocene | Bon Iver
+```
+
+Then run `.venv/bin/python pipeline/my_favorites.py`. It matches each line exactly (title and artist), reports anything it can't
+find without substituting a different song, and prints a local link and a live link that open the app with those favorites
+already selected.
+
+## Quick start (one command)
+
+Requirements: Node 22.12+ (or 20.19+) with npm, curl, and about 2 GB of free disk space. Tested with Node 24 on macOS.
+
+```bash
+git clone https://github.com/shirinalapati/Music_Explorer_Lab.git
+cd Music_Explorer_Lab
+bash scripts/quickstart.sh          # downloads the checked data bundle, builds, serves http://localhost:4173/
+```
+
+After that first run, everything works offline. `cd web && npm run demo` serves the same build and opens the presentation.
+The rehearsal guide covers using this as the classroom Wi-Fi fallback: [docs/rehearsal.md](docs/rehearsal.md).
+
+## Rebuild the data and the evaluation
+
+The full pipeline streams the public dumps and never stores them. Plan for 8 GB of RAM (the largest step peaked at about 5 GB) and
+5 GB of free disk. Most of the time is spent downloading.
+
+```bash
+python3.13 -m venv .venv && .venv/bin/pip install -r requirements.lock
+bash pipeline/run_all.sh             # ingest → catalog → features → evaluation → neighbors → probes → figures → exports
+.venv/bin/python pipeline/make_docs.py
+.venv/bin/python -m pytest tests     # pipeline tests
+cd web && npm ci && npx vitest run   # app unit tests (includes Python ↔ TypeScript ranking parity)
+npm run build && npx playwright test # end-to-end tests on the production build
+```
+
+Exact Python packages are pinned in [requirements.lock](requirements.lock) and web packages in [web/package-lock.json](web/package-lock.json).
+
+## Data
+
+| Source | What it provides | License |
+|---|---|---|
+| [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_Database) full export | recording identity, credits, versions, release years, links | CC0 (core data) |
+| MusicBrainz supplementary data | genre tags | CC BY-NC-SA 3.0 |
+| [AcousticBrainz](https://acousticbrainz.org/download) final dump (2022) | measured tempo, key, danceability, loudness… | CC0 |
+| [ListenBrainz](https://listenbrainz.org/data/) incremental dumps (14 days) | who played what, when (pseudonymized here) | CC0 |
+
+- **What counts as a song:** one catalog entry is one *version group*: re-releases of a take collapse, while live versions and remixes stay separate.
+  See [docs/cleaning.md](docs/cleaning.md).
+- **Audit:** rows, types, missing values, duplicates, identifier conflicts, impossible values, join losses and real examples are in
+  [docs/data-audit.md](docs/data-audit.md).
+- **Source manifest with checksums:** [docs/data-sources.md](docs/data-sources.md). **Column dictionary:** [docs/data-dictionary.md](docs/data-dictionary.md).
+- **Cleaned CSV:** `music_explorer_catalog_v1.csv.gz` with its SHA-256 in the [data-v1 release](https://github.com/shirinalapati/Music_Explorer_Lab/releases/tag/data-v1).
+  It includes the tags, so the whole file is shared under CC BY-NC-SA 3.0.
+- **Privacy:** no usernames or raw listening histories are published. Listener counts below 5 are shown as 0.
+- **Spotify:** not used for data, features, training or recommendations. Why: [docs/spotify.md](docs/spotify.md).
+
+## How it works
+
+Each favorite has 40 precomputed neighbors, chosen from evidence on a time-split evaluation. The browser combines your favorites (best match
+plus a small bonus for matching a second favorite), applies exclusions and re-ranks for variety. It then explains each pick from the
+two songs' actual values. The site is static (GitHub Pages): it downloads only the few small files a search or recommendation
+needs, never the whole catalog. Details: [docs/methods.md](docs/methods.md). Pre-registered evaluation plan:
+[docs/analysis-plan.md](docs/analysis-plan.md).
+
+## Limitations
+
+- AcousticBrainz stopped in 2022, so newer songs have no measured audio. They can still seed through co-listening or tags, and the app labels which.
+- ListenBrainz users chose to log their listening publicly. They are a self-selected group, not all listeners.
+- Static hosting limits the catalog, and the selection favors well-known songs.
+- "Similar" means close in these measurements or listening patterns. It is not a prediction that you'll enjoy a song.
+
+## Rubric to evidence
+
+| Requirement | Evidence | Status |
+|---|---|---|
+| Dataset chosen and documented | [data-sources.md](docs/data-sources.md), [data-dictionary.md](docs/data-dictionary.md) | Done |
+| Data cleaned, decisions documented | [cleaning.md](docs/cleaning.md), [data-audit.md](docs/data-audit.md), cleaned CSV in the release | Done |
+| Descriptive statistics | [results.md § Descriptive statistics](docs/results.md#descriptive-statistics) | Done |
+| At least one statistical test | Pre-registered Wilcoxon signed-rank, effect size and CI: [results.md](docs/results.md#pre-registered-test-confirmatory) | Done (result reported as found) |
+| At least 5 static visualizations | 7 figures (PNG + PDF): [figures.md](docs/figures.md), [results/figures/](results/figures/) | Done |
+| Chart design justified, bias critique | Each figure's "why", accessibility and "could be misread as" notes; report § Bias | Done |
+| Interactive dashboard | Live app: Discover, Explore (linked map), Findings, Methods | Done |
+| Peer feedback incorporated | Kit ready: [docs/usability/](docs/usability/) | **Pending: real sessions needed** |
+| Final report (5–10 pages) | [Music_Explorer_Report.pdf](docs/report/Music_Explorer_Report.pdf) + editable source | Done (submitting it is Shirin's step) |
+| Final presentation | Deck, presenter view, print view, [rehearsal guide](docs/rehearsal.md) | Ready (presenting is Shirin's step) |
+| Bonus: machine learning | Co-listening SVD, audio and tag kNN, hybrid; time-split evaluation | Done |
+| Bonus: advanced visualizations | Linked similarity map, density plot, small multiples, live deck charts | Done |
+| Bonus: web deployment | GitHub Pages (static, sharded data) | See live links above |
+| Bonus: additional data sources | MusicBrainz + AcousticBrainz + ListenBrainz joined on MBIDs | Done |
+| Reproducibility | One-command quick start, pipeline script, dependency locks, tests | Done |
+
+## Repository layout
+
+```text
+pipeline/      Python pipeline: ingest → catalog → features → evaluation → neighbors → figures → exports
+web/           React + TypeScript + Plotly app (Discover, Explore, Findings, Methods, Presentation Mode)
+results/       versioned small results: audits, evaluation, findings, figures (PNG/PDF)
+docs/          methods, cleaning, data audit, results, figures, report, presentation, usability kit
+scripts/       quickstart.sh, deploy_pages.sh
+tests/         pipeline tests
+```
+
+The original project proposal is kept unchanged in [docs/original-proposal.md](docs/original-proposal.md). Its first commit is `02c9906`.
+
 ## Authors
 
-- Shirin Alapati
-- Solo project for CS 133 (Introduction to Data Visualization) at San José State University.
-- Both the Data Collection and Storage Plan and the Data Analysis and Visualization Plan are written by Shirin Alapati, who is responsible for both planning sections.
-
-## Project Description
-
-Music Explorer will be an interactive web application that helps users discover songs based on a selection of tracks they already enjoy. The project will collect, clean, and integrate appropriately licensed music metadata and features to explore relationships among songs, artists, and genres. Machine learning methods will rank similar tracks, while interactive visualizations will help users understand the characteristics behind each recommendation. Users will be able to enter favorite songs from the supported catalog, and an optional Spotify integration will exclude tracks already saved in their Liked Songs if developer access and platform terms permit. The final deliverable will include a deployed web application, reproducible data-processing code, statistical analysis, and an evaluation of recommendation quality, diversity, and dataset limitations.
-
-## Project Outline / Plan
-
-- Build a verified, documented song catalog from licensed sources.
-- Analyze and visualize song features, genres, and catalog coverage.
-- Develop and compare recommendation approaches, starting from a simple baseline.
-- Deliver an accessible interactive web application that explains its recommendations.
-- Evaluate recommendation quality, diversity, and limitations honestly.
-
-### Interface Plan
-
-- A searchable catalog where users will select several favorite songs.
-- A ranked recommendation list showing artist and title, with explanations based only on the features actually available in the final dataset.
-- Controls for balancing similarity versus variety, plus an option to exclude the selected songs or their artists from results.
-- An interactive song-similarity map with linked feature comparisons between selected songs and recommendations.
-- Links to listen on an external music service when such links are available.
-- An optional Spotify connection for filtering out tracks already saved by the user.
-- A public demonstration that will remain fully usable without a Spotify login.
-- Planned web deployment with an accessible, responsive interface (keyboard navigation, readable contrast, labeled controls).
-- Proposed stack: a Python backend and a React frontend with Plotly visualizations; these implementation choices are provisional and may change as the project develops.
-
-### Data Collection and Storage Plan — Shirin Alapati
-
-- Evaluate candidate sources such as MusicBrainz metadata and appropriately licensed music-feature or listening datasets.
-- Verify licensing, downloadable access, useful fields, join identifiers, and catalog coverage before selecting the final datasets.
-- Integrate at least two compatible sources where feasible; integrating additional sources is a project goal rather than a guarantee.
-- Spotify will not be assumed to supply audio features, recommendations, unrestricted access, or a complete training dataset.
-- Audit row counts, data types, missingness, duplicates, inconsistent artist/title names, and catalog coverage.
-- Match records using stable identifiers (for example, MusicBrainz IDs or ISRCs) where available, and document uncertain or fuzzy matches.
-- Keep raw data snapshots separate from cleaned data.
-- Store analytical data as CSV/Parquet and use SQLite initially for searchable metadata.
-- Provide a data dictionary, source attribution, and documented cleaning decisions.
-- Keep secrets, OAuth tokens, personal library data, large datasets, and restricted assets out of Git.
-- Use reproducible download and processing scripts instead of committing large datasets.
-- Spotify integration is optional and subject to current developer-access limits.
-- Spotify-derived content will not be used to train, or as input to, any machine learning model. The proposed saved-song exclusion will be an ordinary filtering step, separate from the independently sourced recommendation model, and subject to verification of platform terms.
-
-### Data Analysis and Visualization Plan — Shirin Alapati
-
-- Summarize dataset coverage and the distributions of available song features.
-- Analyze relationships among features and how they vary across represented genres.
-- Conduct at least one justified statistical test, such as a one-way ANOVA or a Kruskal–Wallis test for an available numeric feature across genre groups, chosen according to whether assumptions hold; report effect sizes and limitations.
-- Create at least five static visualizations: catalog coverage, feature distributions, feature relationships, genre comparisons, and recommendation evaluation.
-- Explain each chart choice and use accessible color palettes and clear labels.
-- Build an interactive similarity map with linked comparisons, noting that a two-dimensional projection is only an approximation of high-dimensional similarity.
-- Start with a simple recommendation baseline (such as popularity or genre matching), then compare a content-based nearest-neighbor approach and at least one learned-representation or hybrid approach if the data supports it.
-- Evaluate recommendations using held-out user interactions if available; otherwise, run a clearly described small user-rating study and acknowledge its limitations.
-- Measure relevance, diversity, and catalog coverage; feature similarity alone will not be treated as equivalent to user satisfaction.
-- Discuss popularity bias, missing metadata, catalog coverage gaps, subjective taste, and the limited generalizability of tester feedback.
-
-### Milestones and Deliverables
-
-- Source selection, data dictionary, and initial quality audit.
-- Cleaned dataset, documented cleaning decisions, and statistical analysis.
-- At least five static visualizations with design rationale and bias critique.
-- Interactive dashboard prototype, peer feedback, and revision plan.
-- Recommendation-model comparison and evaluation.
-- Deployed application, reproducible documentation, final report, and eight-minute presentation.
-
-### Scope and Limitations
-
-- Core scope: recommendations and visual exploration within a verified, supported catalog.
-- Spotify account connection is an optional extension and will not be required to use the core app.
-- A student development integration may be limited to authorized testers; public deployment does not imply unrestricted Spotify login.
-- Recommendations will not cover every commercial song, and the app will not claim that an unsaved song has never been heard by the user.
-- Final dataset choices and model complexity will depend on access, licensing, coverage, and evaluation results.
+- Shirin Alapati, sole author. Solo project for CS 133 (Introduction to Data Visualization) at San José State University.
 
 ## License
 
-The MIT License in [LICENSE](LICENSE) covers the original project code and documentation in this repository. Third-party data and metadata retain their own licenses and terms of use, which will be documented with source attribution.
+The MIT License in [LICENSE](LICENSE) covers the original code and documentation in this repository. Third-party data keeps its own
+license: MusicBrainz core data, AcousticBrainz and ListenBrainz are CC0, and MusicBrainz genre tags are CC BY-NC-SA 3.0. The cleaned CSV
+includes the tags, so it is shared under CC BY-NC-SA 3.0. Attribution and checksums are in [docs/data-sources.md](docs/data-sources.md).

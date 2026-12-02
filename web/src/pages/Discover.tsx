@@ -122,7 +122,7 @@ export function Discover() {
             {app.seeds.map((i) => {
               const r = seedRows.get(i);
               return (
-                <li key={i} className={`chip${unusableIds.has(i) ? " chip-warn" : ""}`} data-testid="seed-chip">
+                <li key={i} className={`chip${unusableIds.has(i) ? " chip-warn" : ""}`} data-testid="seed-chip" data-artist={r?.artistKey}>
                   <span className="chip-text">
                     <strong>{r?.title ?? "…"}</strong> <span className="dim">{r?.artist}</span>
                     {r?.year ? <span className="dim"> · {r.year}</span> : null}

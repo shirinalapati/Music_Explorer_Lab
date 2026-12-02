@@ -138,7 +138,7 @@ def main():
         misleading=f"The log scale makes the drop from submissions to recordings look smaller than it is: {1 - steps[1][1] / subs:.0%} of the rows are repeat measurements of recordings already counted.",
         data=[{"type": "bar", "orientation": "h", "y": labels, "x": vals, "marker": {"color": [BLUE] * (len(vals) - 1) + [GRAY]},
                "text": [fmt(v) for v in vals], "textposition": "outside", "hovertemplate": "%{y}: %{x:,}<extra></extra>", "cliponaxis": False}],
-        layout=axis_style(x="Count (log scale)", xaxis={"type": "log", "range": [5, 8.3]}, margin={"l": 330, "r": 30, "t": 10, "b": 50}),
+        layout=axis_style(x="Count (log scale)", xaxis={"type": "log", "range": [5, 8.3], "dtick": 1}, margin={"l": 20, "r": 90, "t": 10, "b": 50}),
         table={"columns": ["Step", "Count"], "rows": [[a, int(b)] for a, b in steps]},
     ))
 
@@ -266,7 +266,7 @@ def main():
         data=[{"type": "scatter", "mode": "markers", "x": [round(r[2], 2) for r in rows], "y": [f"{r[0]} (n={fmt(r[1])})" for r in rows],
                "error_x": {"type": "data", "symmetric": False, "array": [round(r[4] - r[2], 2) for r in rows], "arrayminus": [round(r[2] - r[3], 2) for r in rows],
                            "color": BLUE}, "marker": {"color": BLUE, "size": 9}, "hovertemplate": "%{y}: median %{x} BPM<extra></extra>"}],
-        layout=axis_style(x="Median estimated tempo (BPM), 95% CI", margin={"l": 200, "r": 20, "t": 10, "b": 50}),
+        layout=axis_style(x="Median tempo (BPM), 95% CI", margin={"l": 20, "r": 20, "t": 10, "b": 50}),
         table={"columns": ["Genre", "n", "Median BPM", "95% CI low", "95% CI high"], "rows": [[r[0], r[1], round(r[2], 1), round(r[3], 1), round(r[4], 1)] for r in rows]},
     ))
     genre_test = {"H": float(H_), "p": float(p_), "epsilon2": eps2, "groups": len(rows), "n": n_tot, "unit": "recording (version group) with audio",
@@ -304,10 +304,11 @@ def main():
         why="Dots with confidence intervals compare a few model scores honestly; the baseline is gray and the chosen default is highlighted so the comparison that matters stands out.",
         alt="Dot plot of Recall@10 with 95% intervals: " + "; ".join(f"{mm['label']} {mm['recall']*100:.1f}%" for mm in models) + ".",
         misleading="Recall measures recovering songs these listeners actually played next, a narrow proxy; low recall does not mean the suggestions are bad, and ListenBrainz users are not typical listeners.",
-        data=[{"type": "scatter", "mode": "markers+text", "x": [round(v, 2) for v in rec], "y": labels, "text": [f"{v:.1f}%" for v in rec], "textposition": "middle right",
+        data=[{"type": "scatter", "mode": "markers+text", "x": [round(v, 2) for v in rec], "y": labels, "text": [f"{v:.2f}%" for v in rec], "textposition": "top center",
                "error_x": {"type": "data", "symmetric": False, "array": [round(h - r, 3) for h, r in zip(hi, rec)], "arrayminus": [round(r - l, 3) for r, l in zip(rec, lo)]},
                "marker": {"color": cols, "size": 11}, "hovertemplate": "%{y}: %{x:.2f}%<extra></extra>"}],
-        layout=axis_style(x="Recall@10 (%)", yaxis={"autorange": "reversed"}, margin={"l": 210, "r": 40, "t": 10, "b": 50}),
+        layout=axis_style(x="Recall@10 (%)", xaxis={"range": [-0.08, round(max(hi) * 1.15, 2)]}, yaxis={"autorange": "reversed"},
+                          margin={"l": 20, "r": 30, "t": 10, "b": 50}),
         table={"columns": ["Model", "Recall@10 %", "95% CI", "NDCG@10", "Distinct artists", "Coverage %"],
                "rows": [[mm["label"], round(mm["recall"] * 100, 2), f"{mm['recallLo']*100:.2f}–{mm['recallHi']*100:.2f}", round(mm["ndcg"], 4),
                          round(mm["artistDiversity"], 2), round(mm["coverage"] * 100, 2)] for mm in models]},
@@ -410,7 +411,8 @@ def main():
         why="Decades are ordered, so connected dots with intervals show any trend; two small panels with their own y-axes keep tempo and loudness apart instead of forcing them onto a dual axis, and n under each decade shows how thin the early decades are.",
         alt=("Two connected dot plots by decade with 95% intervals. Tempo: " + "; ".join(f"{r[0]} {r[2]:.0f} BPM (n={fmt(r[1])})" for r in trows)
              + ". Loudness consistency: " + "; ".join(f"{r[0]} {r[2]:.2f}" for r in rows) + "."),
-        misleading="Year is the earliest release found for that version, and remasters of old songs often appear with modern loudness, so the old decades may look louder than the original records were. Tempo estimates can read half or double time.",
+        misleading=(f"The tempo axis spans only about {tmax[2] - tmin[2] + 1:.0f} BPM, so differences of one or two BPM look large; the effect size above is the honest measure. "
+                    "Year is the earliest release found for that version, and remasters of old songs can carry modern loudness."),
         data=[{"type": "scatter", "mode": "lines+markers", "x": [r[0] for r in trows], "y": [round(r[2], 2) for r in trows], "xaxis": "x", "yaxis": "y",
                "error_y": {"type": "data", "symmetric": False, "array": [round(r[4] - r[2], 2) for r in trows], "arrayminus": [round(r[2] - r[3], 2) for r in trows], "color": BLUE},
                "line": {"color": BLUE, "width": 2}, "marker": {"size": 8, "color": BLUE}, "hovertemplate": "%{x}: median %{y} BPM<extra></extra>"},
@@ -474,8 +476,8 @@ def main():
     limits = [
         f"AcousticBrainz stopped collecting in 2022, so newer songs have no measured audio; {recent_seed:,} songs from 2023 on can still seed via co-listening or tags.",
         f"Co-listening comes from {fmt(lb['users_with_matched_listens'])} ListenBrainz users over two weeks. They chose to log their listening publicly, so they are a self-selected group, not a sample of all listeners.",
-        f"Only {seedable / N:.0%} of catalog entries can seed recommendations; the rest are searchable but labeled \"lookup only\".",
-        "Genre tags are volunteer-entered, sparse and uneven across languages and regions.",
+        f"{fmt(N - seedable)} catalog entries ({(N - seedable) / N:.0%}) cannot seed recommendations; the app says so and offers usable songs by the same artist.",
+        "Genre tags are volunteer-entered and uneven; many describe the artist rather than the recording.",
         "“Similar” means close in these measurements or listening patterns. It is not a prediction that you will enjoy a song.",
         "Popularity shapes what is served: lesser-known recordings with audio were left out to fit static hosting.",
     ]

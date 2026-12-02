@@ -1,0 +1,27 @@
+{
+  "catalog_version_groups": 6959449,
+  "excluded_placeholder_entries": 23102,
+  "catalog_with_audio": 6007752,
+  "selected_colisten_5plus": 152179,
+  "selected_audio_by_popularity": 520000,
+  "selected_tags_or_lookup": 120000,
+  "audio_candidates_not_selected": 5389672,
+  "pop_cutoff_audio": 4.203877639491068,
+  "served_entries": 792179,
+  "audio_knn_seconds": 228,
+  "sim_tau": 0.8001480102539062,
+  "median_distance_nn1": 0.2868364751338959,
+  "median_distance_nn40": 0.5546203255653381,
+  "tag_vocab": 1105,
+  "entries_with_tags_in_vocab": 762561,
+  "tier_counts": {
+    "audio": 618080,
+    "colisten": 152179,
+    "tags": 762666,
+    "lookup_only": 13763,
+    "seedable": 778375
+  },
+  "recent_2023plus_seedable": 84244,
+  "recent_2023plus_total": 92466,
+  "seconds": 398
+}

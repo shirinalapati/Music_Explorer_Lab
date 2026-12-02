@@ -83,9 +83,12 @@ test("variety and different-artists controls change the list and explain the cha
   await expect(page.getByTestId("what-changed")).toContainText(/Distinct artists/);
   await page.getByText("Different artists only").first().click();
   await expect(page.getByTestId("different-artists")).toBeChecked();
-  const seedArtists = await page.getByTestId("seed-chip").locator(".chip-text .dim").allTextContents();
-  const artists = await page.getByTestId("result").locator(".result-artist").allTextContents();
-  for (const a of artists) for (const s of seedArtists) if (s.trim()) expect(a).not.toContain(s.trim());
+  // Same rule the recommender applies: no result shares an artist with a favorite, one song per artist.
+  const artistOf = (els: Element[]) => els.map((e) => e.getAttribute("data-artist"));
+  const seedArtists = await page.getByTestId("seed-chip").evaluateAll(artistOf);
+  const artists = await page.getByTestId("result").evaluateAll(artistOf);
+  expect(seedArtists.every(Boolean) && artists.every(Boolean)).toBe(true);
+  for (const a of artists) expect(seedArtists).not.toContain(a);
   expect(new Set(artists).size).toBe(artists.length);
   const after = await page.getByTestId("result").locator(".result-title").allTextContents();
   expect(after).not.toEqual(before);
@@ -151,7 +154,8 @@ test("presentation: keys, overview, notes stay off the projector @projector", as
   await expect(page.getByTestId("slide-catalog")).toBeVisible();
   await expect(page).toHaveURL(/s=2/);
   await page.keyboard.press("End");
-  await expect(page.getByTestId("slide-qa")).toBeVisible();
+  await expect(page.getByTestId("slide-backup")).toBeVisible();
+  await expect(page.getByTestId("slide-backup")).toContainText(/saved copy, not live/i);
   await page.keyboard.press("Home");
   await expect(page.getByTestId("slide-problem")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -197,7 +201,7 @@ test("live demo round trip restores slide, songs and settings", async ({ page })
 
 test("print view has one slide per page and no notes", async ({ page }) => {
   await page.goto("#/print");
-  await expect(page.locator(".print-page")).toHaveCount(8);
+  await expect(page.locator(".print-page")).toHaveCount(9);
   await expect(page.getByTestId("print-deck")).toHaveAttribute("data-ready", "1");
   await expect(page.getByTestId("presenter-notes")).toHaveCount(0);
 });
@@ -208,4 +212,56 @@ test("mobile discover flow @mobile", async ({ page }) => {
   await expect(page.getByTestId("why-panel").first()).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("brief flow: empty state to presentation and back; favorites and hidden songs never reappear", async ({ page }) => {
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("#/discover");
+  await expect(page.getByTestId("seed-chip")).toHaveCount(0);
+  await addSong(page, "smells like teen spirit", /Nirvana/);
+  await addSong(page, "jolene dolly", /Dolly Parton/);
+  await addSong(page, "midnight city", /M83/);
+  await expect(page.getByTestId("seed-chip")).toHaveCount(3);
+  await page.getByTestId("find-button").click();
+  const results = page.getByTestId("result");
+  await expect(results).toHaveCount(10);
+  const seedIds = new URL(page.url().replace("#/", "")).searchParams.get("s")!.split(",");
+  expect(seedIds).toHaveLength(3);
+  const ids = () => results.evaluateAll((els) => els.map((e) => e.getAttribute("data-idx")!));
+  for (const id of await ids()) expect(seedIds).not.toContain(id);
+  // explanation
+  await results.first().getByTestId("why-button").click();
+  await expect(page.getByTestId("why-panel").first()).toContainText(/Closest to/);
+  // exclude the favorites' artists, then more variety
+  await page.getByText("Different artists only").first().click();
+  await expect(page.getByTestId("different-artists")).toBeChecked();
+  const artistOf = (els: Element[]) => els.map((e) => e.getAttribute("data-artist"));
+  const seedArtists = await page.getByTestId("seed-chip").evaluateAll(artistOf);
+  for (const a of await results.evaluateAll(artistOf)) expect(seedArtists).not.toContain(a);
+  await page.getByTestId("variety-slider").fill("0.75");
+  await expect(page.getByTestId("what-changed")).toBeVisible();
+  // hide one song; it must stay gone after more changes and a refresh
+  const hiddenId = (await ids())[0];
+  await results.first().getByTestId("hide-button").click();
+  await expect(page.locator(`[data-testid=result][data-idx="${hiddenId}"]`)).toHaveCount(0);
+  await page.getByTestId("variety-slider").fill("0.25");
+  await page.reload();
+  await expect(results).toHaveCount(10);
+  const after = await ids();
+  expect(after).not.toContain(hiddenId);
+  for (const id of after) expect(seedIds).not.toContain(id);
+  // the map: select a point through the linked table
+  await page.getByTestId("open-map").click();
+  await expect(page.locator(".js-plotly-plot").first()).toBeVisible();
+  await page.getByTestId("table-select").nth(1).click();
+  await expect(page.getByTestId("compare-panel")).toBeVisible();
+  // into the presentation (same tab, as the Present button does) and back to the demo with the same songs and settings
+  await page.evaluate(() => { location.hash = "#/presentation?s=5"; });
+  await expect(page.getByTestId("slide-demo")).toBeVisible();
+  await page.getByTestId("deck-resume-demo").click();
+  await expect(page.getByTestId("seed-chip")).toHaveCount(3);
+  await expect(page.getByTestId("different-artists")).toBeChecked();
+  await expect(page.getByTestId("variety-slider")).toHaveValue("0.25");
+  expect(await ids()).not.toContain(hiddenId);
 });

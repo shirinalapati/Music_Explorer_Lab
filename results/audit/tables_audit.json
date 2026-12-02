@@ -1,0 +1,1263 @@
+{
+  "tables": [
+    {
+      "name": "AcousticBrainz features (per recording)",
+      "files": [
+        "data/interim/ab_features.parquet"
+      ],
+      "n_files": 1,
+      "unit": "one AcousticBrainz-measured recording MBID; repeat submissions combined",
+      "rows": 7564215,
+      "columns": 18,
+      "key": [
+        "mbid_hi",
+        "mbid_lo"
+      ],
+      "duplicate_key_rows": 0,
+      "schema": [
+        {
+          "name": "mbid_hi",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "mbid_lo",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "n_sub",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "min_offset",
+          "type": "Int16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "tempo_disagree",
+          "type": "Boolean",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "key_code",
+          "type": "Int8",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "key_votes",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "key_n",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "bpm",
+          "type": "UInt16",
+          "nulls": 431,
+          "null_pct": 0.01
+        },
+        {
+          "name": "bpm_histogram_first_peak_bpm_median",
+          "type": "UInt16",
+          "nulls": 23067,
+          "null_pct": 0.3
+        },
+        {
+          "name": "bpm_histogram_second_peak_bpm_median",
+          "type": "UInt16",
+          "nulls": 171880,
+          "null_pct": 2.27
+        },
+        {
+          "name": "danceability",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "onset_rate",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "tuning_frequency",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "tuning_equal_tempered_deviation",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "average_loudness",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "dynamic_complexity",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "mfcc_zero_mean",
+          "type": "Int16",
+          "nulls": 0,
+          "null_pct": 0.0
+        }
+      ],
+      "note": "measured in an earlier run; the intermediate file was later deleted to save disk"
+    },
+    {
+      "name": "MusicBrainz recording universe",
+      "files": [
+        "data/interim/universe.parquet"
+      ],
+      "n_files": 1,
+      "unit": "one MusicBrainz recording that has measured audio or appears in the ListenBrainz window",
+      "rows": 9746270,
+      "columns": 10,
+      "key": [
+        "id"
+      ],
+      "duplicate_key_rows": 0,
+      "schema": [
+        {
+          "name": "id",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "gid_hi",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "gid_lo",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "artist_credit",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "length_ms",
+          "type": "Int32",
+          "nulls": 512574,
+          "null_pct": 5.26
+        },
+        {
+          "name": "comment",
+          "type": "String",
+          "nulls": 8705213,
+          "null_pct": 89.32
+        },
+        {
+          "name": "cnorm",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "ka",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "kb",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        }
+      ],
+      "note": "measured in an earlier run; the intermediate file was later deleted to save disk"
+    },
+    {
+      "name": "MusicBrainz release context",
+      "files": [
+        "data/interim/mb_recording_release_info.parquet"
+      ],
+      "n_files": 1,
+      "unit": "release facts for one universe recording (earliest year, appearances, representative release)",
+      "rows": 9718623,
+      "columns": 10,
+      "key": [
+        "recording"
+      ],
+      "duplicate_key_rows": 0,
+      "schema": [
+        {
+          "name": "recording",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "first_year",
+          "type": "Int16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "appearances",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "flags_any",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "flags_all",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "on_clean_album",
+          "type": "Boolean",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "rep_release",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "rep_release_group",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "rep_release_name",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "rep_priority",
+          "type": "Int8",
+          "nulls": 0,
+          "null_pct": 0.0
+        }
+      ],
+      "note": "measured in an earlier run; the intermediate file was later deleted to save disk"
+    },
+    {
+      "name": "ListenBrainz daily extracts",
+      "files": [
+        "data/interim/lb/day_2796.parquet",
+        "data/interim/lb/day_2798.parquet",
+        "data/interim/lb/day_2800.parquet",
+        "..."
+      ],
+      "n_files": 14,
+      "unit": "one (pseudonymous user, track key) pair per dump day, with a play count",
+      "rows": 6961774,
+      "columns": 7,
+      "key": [
+        "user_id",
+        "h",
+        "mbid_hi",
+        "mbid_lo",
+        "dump day (file)"
+      ],
+      "duplicate_key_rows": 0,
+      "schema": [
+        {
+          "name": "user_id",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "h",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "mbid_hi",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "mbid_lo",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "n",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "first_ts",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "last_ts",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Catalog (all version groups)",
+      "files": [
+        "data/processed/catalog_full.parquet"
+      ],
+      "n_files": 1,
+      "unit": "one version group: a distinct recording of a song by an artist with one version label",
+      "rows": 6959449,
+      "columns": 34,
+      "key": [
+        "vgroup"
+      ],
+      "duplicate_key_rows": 0,
+      "schema": [
+        {
+          "name": "id",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "gid_hi",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "gid_lo",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "first_artist",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "n_sub",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "has_audio",
+          "type": "Boolean",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "version",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "song_group",
+          "type": "Int64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "vgroup",
+          "type": "UInt32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "n_member_recordings",
+          "type": "UInt32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "group_appearances",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "group_first_year",
+          "type": "Int16",
+          "nulls": 216694,
+          "null_pct": 3.11
+        },
+        {
+          "name": "group_has_audio",
+          "type": "Boolean",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "credit",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "first_artist_mbid",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "first_artist_name",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "rep_release_name",
+          "type": "String",
+          "nulls": 10764,
+          "null_pct": 0.15
+        },
+        {
+          "name": "tempo_disagree",
+          "type": "Boolean",
+          "nulls": 929375,
+          "null_pct": 13.35
+        },
+        {
+          "name": "key_code",
+          "type": "Int8",
+          "nulls": 929375,
+          "null_pct": 13.35
+        },
+        {
+          "name": "key_votes",
+          "type": "UInt16",
+          "nulls": 929375,
+          "null_pct": 13.35
+        },
+        {
+          "name": "key_n",
+          "type": "UInt16",
+          "nulls": 929375,
+          "null_pct": 13.35
+        },
+        {
+          "name": "bpm",
+          "type": "UInt16",
+          "nulls": 929686,
+          "null_pct": 13.36
+        },
+        {
+          "name": "danceability",
+          "type": "UInt16",
+          "nulls": 929375,
+          "null_pct": 13.35
+        },
+        {
+          "name": "onset_rate",
+          "type": "UInt16",
+          "nulls": 929375,
+          "null_pct": 13.35
+        },
+        {
+          "name": "tuning_frequency",
+          "type": "UInt16",
+          "nulls": 929375,
+          "null_pct": 13.35
+        },
+        {
+          "name": "average_loudness",
+          "type": "UInt16",
+          "nulls": 929375,
+          "null_pct": 13.35
+        },
+        {
+          "name": "dynamic_complexity",
+          "type": "UInt16",
+          "nulls": 929375,
+          "null_pct": 13.35
+        },
+        {
+          "name": "mfcc_zero_mean",
+          "type": "Int16",
+          "nulls": 929375,
+          "null_pct": 13.35
+        },
+        {
+          "name": "genres",
+          "type": "List(String)",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "genre_levels",
+          "type": "List(Int8)",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "tag_level",
+          "type": "Int8",
+          "nulls": 1057096,
+          "null_pct": 15.19
+        },
+        {
+          "name": "direct_url",
+          "type": "String",
+          "nulls": 6561378,
+          "null_pct": 94.28
+        },
+        {
+          "name": "direct_url_type",
+          "type": "String",
+          "nulls": 6561378,
+          "null_pct": 94.28
+        }
+      ]
+    },
+    {
+      "name": "Served catalog",
+      "files": [
+        "data/processed/served.parquet"
+      ],
+      "n_files": 1,
+      "unit": "one version group published to the web app",
+      "rows": 792179,
+      "columns": 40,
+      "key": [
+        "idx"
+      ],
+      "duplicate_key_rows": 0,
+      "schema": [
+        {
+          "name": "idx",
+          "type": "UInt32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "id",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "gid_hi",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "gid_lo",
+          "type": "UInt64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "first_artist",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "n_sub",
+          "type": "UInt16",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "has_audio",
+          "type": "Boolean",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "version",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "song_group",
+          "type": "Int64",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "vgroup",
+          "type": "UInt32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "n_member_recordings",
+          "type": "UInt32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "group_appearances",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "group_first_year",
+          "type": "Int16",
+          "nulls": 366,
+          "null_pct": 0.05
+        },
+        {
+          "name": "group_has_audio",
+          "type": "Boolean",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "credit",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "first_artist_mbid",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "first_artist_name",
+          "type": "String",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "rep_release_name",
+          "type": "String",
+          "nulls": 186,
+          "null_pct": 0.02
+        },
+        {
+          "name": "tempo_disagree",
+          "type": "Boolean",
+          "nulls": 174090,
+          "null_pct": 21.98
+        },
+        {
+          "name": "key_code",
+          "type": "Int8",
+          "nulls": 174090,
+          "null_pct": 21.98
+        },
+        {
+          "name": "key_votes",
+          "type": "UInt16",
+          "nulls": 174090,
+          "null_pct": 21.98
+        },
+        {
+          "name": "key_n",
+          "type": "UInt16",
+          "nulls": 174090,
+          "null_pct": 21.98
+        },
+        {
+          "name": "bpm",
+          "type": "UInt16",
+          "nulls": 174099,
+          "null_pct": 21.98
+        },
+        {
+          "name": "danceability",
+          "type": "UInt16",
+          "nulls": 174090,
+          "null_pct": 21.98
+        },
+        {
+          "name": "onset_rate",
+          "type": "UInt16",
+          "nulls": 174090,
+          "null_pct": 21.98
+        },
+        {
+          "name": "tuning_frequency",
+          "type": "UInt16",
+          "nulls": 174090,
+          "null_pct": 21.98
+        },
+        {
+          "name": "average_loudness",
+          "type": "UInt16",
+          "nulls": 174090,
+          "null_pct": 21.98
+        },
+        {
+          "name": "dynamic_complexity",
+          "type": "UInt16",
+          "nulls": 174090,
+          "null_pct": 21.98
+        },
+        {
+          "name": "mfcc_zero_mean",
+          "type": "Int16",
+          "nulls": 174090,
+          "null_pct": 21.98
+        },
+        {
+          "name": "genres",
+          "type": "List(String)",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "genre_levels",
+          "type": "List(Int8)",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "tag_level",
+          "type": "Int8",
+          "nulls": 29513,
+          "null_pct": 3.73
+        },
+        {
+          "name": "direct_url",
+          "type": "String",
+          "nulls": 610955,
+          "null_pct": 77.12
+        },
+        {
+          "name": "direct_url_type",
+          "type": "String",
+          "nulls": 610955,
+          "null_pct": 77.12
+        },
+        {
+          "name": "listeners_all",
+          "type": "UInt32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "listeners_train",
+          "type": "UInt32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "listens_all",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "tier",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "tag_ids",
+          "type": "List(Int32)",
+          "nulls": 0,
+          "null_pct": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Interactions (user x version, by period)",
+      "files": [
+        "data/processed/interactions.parquet"
+      ],
+      "n_files": 1,
+      "unit": "plays of one version group by one pseudonymous user in the train (0) or test (1) period",
+      "rows": 4495330,
+      "columns": 4,
+      "key": [
+        "user",
+        "vgroup",
+        "period"
+      ],
+      "duplicate_key_rows": 0,
+      "schema": [
+        {
+          "name": "user",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "vgroup",
+          "type": "UInt32",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "period",
+          "type": "Int8",
+          "nulls": 0,
+          "null_pct": 0.0
+        },
+        {
+          "name": "n",
+          "type": "Int32",
+          "nulls": 0,
+          "null_pct": 0.0
+        }
+      ]
+    }
+  ],
+  "examples": {
+    "placeholders_excluded": [
+      {
+        "name": "Unknown",
+        "credit": "[unknown]",
+        "version": "",
+        "n_member_recordings": 3120
+      },
+      {
+        "name": "[untitled]",
+        "credit": "Astral & Shit",
+        "version": "",
+        "n_member_recordings": 2224
+      },
+      {
+        "name": "[untitled]",
+        "credit": "[unknown]",
+        "version": "",
+        "n_member_recordings": 2080
+      },
+      {
+        "name": "[unknown]",
+        "credit": "[unknown]",
+        "version": "live",
+        "n_member_recordings": 1831
+      },
+      {
+        "name": "[silence]",
+        "credit": "[no artist]",
+        "version": "",
+        "n_member_recordings": 572
+      }
+    ],
+    "most_collapsed": [
+      {
+        "name": "Born to Run",
+        "credit": "Bruce Springsteen & The E Street Band",
+        "group_first_year": 1975,
+        "version": "live",
+        "n_member_recordings": 1785
+      },
+      {
+        "name": "Thunder Road",
+        "credit": "Bruce Springsteen & The E Street Band",
+        "group_first_year": 1975,
+        "version": "live",
+        "n_member_recordings": 1572
+      },
+      {
+        "name": "Badlands",
+        "credit": "Bruce Springsteen & The E Street Band",
+        "group_first_year": 1978,
+        "version": "live",
+        "n_member_recordings": 1436
+      },
+      {
+        "name": "The Promised Land",
+        "credit": "Bruce Springsteen & The E Street Band",
+        "group_first_year": 1978,
+        "version": "live",
+        "n_member_recordings": 1223
+      },
+      {
+        "name": "Tenth Avenue Freeze\u2010Out",
+        "credit": "Bruce Springsteen & The E Street Band",
+        "group_first_year": 1975,
+        "version": "live",
+        "n_member_recordings": 1191
+      }
+    ],
+    "versions_of_one_song": [
+      {
+        "name": "Creep",
+        "credit": "Radiohead",
+        "version": "",
+        "group_first_year": 1992,
+        "n_member_recordings": 31,
+        "listeners_all": 758
+      },
+      {
+        "name": "Creep (acoustic)",
+        "credit": "Radiohead",
+        "version": "acoustic",
+        "group_first_year": 1993,
+        "n_member_recordings": 6,
+        "listeners_all": 5
+      },
+      {
+        "name": "Creep (radio edit)",
+        "credit": "Radiohead",
+        "version": "edit",
+        "group_first_year": 2024,
+        "n_member_recordings": 1,
+        "listeners_all": 3
+      },
+      {
+        "name": "Creep (acoustic)",
+        "credit": "Radiohead",
+        "version": "live",
+        "group_first_year": 1992,
+        "n_member_recordings": 135,
+        "listeners_all": 21
+      }
+    ],
+    "tempo_disagree": [
+      {
+        "name": "Creep",
+        "credit": "Radiohead",
+        "bpm_median": 92.44,
+        "n_sub": 153
+      },
+      {
+        "name": "Mr. Brightside",
+        "credit": "The Killers",
+        "bpm_median": 148.0,
+        "n_sub": 243
+      },
+      {
+        "name": "Smells Like Teen Spirit",
+        "credit": "Nirvana",
+        "bpm_median": 117.56,
+        "n_sub": 325
+      },
+      {
+        "name": "Bring Me to Life",
+        "credit": "Evanescence",
+        "bpm_median": 94.94,
+        "n_sub": 347
+      },
+      {
+        "name": "Chop Suey!",
+        "credit": "System of a Down",
+        "bpm_median": 128.75,
+        "n_sub": 142
+      }
+    ],
+    "lookup_only": [
+      {
+        "name": "My Boy Lollipop",
+        "credit": "Millie Small",
+        "group_first_year": 1965,
+        "listeners_all": 4
+      },
+      {
+        "name": "Asylum",
+        "credit": "LIA",
+        "group_first_year": 2026,
+        "listeners_all": 4
+      },
+      {
+        "name": "001",
+        "credit": "Free Flow Flava",
+        "group_first_year": 2015,
+        "listeners_all": 4
+      },
+      {
+        "name": "It\u2019s Sad to Belong (single version)",
+        "credit": "England Dan & John Ford Coley",
+        "group_first_year": 1977,
+        "listeners_all": 4
+      },
+      {
+        "name": "Urke",
+        "credit": "Wilki",
+        "group_first_year": 2002,
+        "listeners_all": 4
+      }
+    ],
+    "recent_colistening": [
+      {
+        "name": "Dracula",
+        "credit": "Tame Impala",
+        "group_first_year": 2025,
+        "listeners_all": 742,
+        "has_audio": false
+      },
+      {
+        "name": "Loser",
+        "credit": "Tame Impala",
+        "group_first_year": 2025,
+        "listeners_all": 635,
+        "has_audio": false
+      },
+      {
+        "name": "The Emptiness Machine",
+        "credit": "Linkin Park",
+        "group_first_year": 2024,
+        "listeners_all": 552,
+        "has_audio": false
+      },
+      {
+        "name": "Self Aware",
+        "credit": "Temper City",
+        "group_first_year": 2026,
+        "listeners_all": 473,
+        "has_audio": false
+      },
+      {
+        "name": "BIRDS OF A FEATHER",
+        "credit": "Billie Eilish",
+        "group_first_year": 2024,
+        "listeners_all": 471,
+        "has_audio": false
+      }
+    ],
+    "unknown_feature_values_among_audio": {
+      "bpm": {
+        "unknown": 0,
+        "pct": 0.0
+      },
+      "key_code": {
+        "unknown": 0,
+        "pct": 0.0
+      },
+      "danceability": {
+        "unknown": 0,
+        "pct": 0.0
+      },
+      "onset_rate": {
+        "unknown": 0,
+        "pct": 0.0
+      },
+      "average_loudness": {
+        "unknown": 0,
+        "pct": 0.0
+      },
+      "dynamic_complexity": {
+        "unknown": 0,
+        "pct": 0.0
+      },
+      "mfcc_zero_mean": {
+        "unknown": 0,
+        "pct": 0.0
+      },
+      "tuning_frequency": {
+        "unknown": 0,
+        "pct": 0.0
+      }
+    },
+    "saturated_at_storage_limit": {
+      "danceability": 255,
+      "dynamic_complexity": 33
+    },
+    "saturated_in_served": {
+      "danceability": 4,
+      "dynamic_complexity": 0,
+      "onset_rate": 0,
+      "bpm": 0
+    },
+    "future_year_entries": 42,
+    "served_version_labels": {
+      "default": 741459,
+      "live": 27660,
+      "remix": 11113,
+      "edit": 5535,
+      "extended": 1861,
+      "demo": 1752,
+      "instrumental": 1488,
+      "acoustic": 1311
+    }
+  },
+  "descriptive": {
+    "features": [
+      {
+        "key": "bpm",
+        "label": "Tempo",
+        "unit": "BPM",
+        "decimals": 1,
+        "n": 618080.0,
+        "mean": 123.51482002329797,
+        "sd": 24.931838416572827,
+        "min": 56.120000000000005,
+        "q1": 103.38,
+        "median": 122.94,
+        "q3": 140.0,
+        "max": 206.75
+      },
+      {
+        "key": "danceability",
+        "label": "Danceability score",
+        "unit": "",
+        "decimals": 2,
+        "n": 618080.0,
+        "mean": 1.1513855625485376,
+        "sd": 0.20273150390490316,
+        "min": 0.0,
+        "q1": 1.0195,
+        "median": 1.1221,
+        "q3": 1.248,
+        "max": 6.5535000000000005
+      },
+      {
+        "key": "onset_rate",
+        "label": "Note onsets",
+        "unit": "per s",
+        "decimals": 2,
+        "n": 618080.0,
+        "mean": 3.533288475601864,
+        "sd": 1.1124454829144408,
+        "min": 0.003,
+        "q1": 2.875,
+        "median": 3.543,
+        "q3": 4.234,
+        "max": 17.219
+      },
+      {
+        "key": "average_loudness",
+        "label": "Loudness consistency",
+        "unit": "",
+        "decimals": 2,
+        "n": 618080.0,
+        "mean": 0.7594025155319699,
+        "sd": 0.25536808496915253,
+        "min": 0.0,
+        "q1": 0.6880000000000001,
+        "median": 0.8706,
+        "q3": 0.9346000000000001,
+        "max": 0.9907
+      },
+      {
+        "key": "dynamic_complexity",
+        "label": "Loudness variation",
+        "unit": "dB",
+        "decimals": 1,
+        "n": 618080.0,
+        "mean": 4.230590308697903,
+        "sd": 2.0142549605566398,
+        "min": 0.0,
+        "q1": 2.973,
+        "median": 3.879,
+        "q3": 5.016,
+        "max": 62.25
+      },
+      {
+        "key": "mfcc_zero_mean",
+        "label": "Spectral energy (MFCC 0)",
+        "unit": "",
+        "decimals": 0,
+        "n": 618080.0,
+        "mean": -687.1188799184571,
+        "sd": 66.29346607802745,
+        "min": -1094.0,
+        "q1": -723.5,
+        "median": -675.5,
+        "q3": -638.5,
+        "max": -529.0
+      },
+      {
+        "key": "tuning_frequency",
+        "label": "Tuning reference",
+        "unit": "Hz",
+        "decimals": 1,
+        "n": 618080.0,
+        "mean": 438.41582526533784,
+        "sd": 4.392088075384076,
+        "min": 431.25,
+        "q1": 434.25,
+        "median": 438.5,
+        "q3": 441.25,
+        "max": 456.5
+      }
+    ],
+    "key_mode": {
+      "n": 618080,
+      "minor": 246199,
+      "major": 371881
+    },
+    "year": {
+      "n": 791813,
+      "min": 1903.0,
+      "q1": 1993.0,
+      "median": 2007.0,
+      "q3": 2017.0,
+      "max": 2027.0
+    },
+    "listeners": {
+      "n": 792179,
+      "with_any": 701022,
+      "median": 2.0,
+      "q3": 4.0,
+      "p99": 43.0,
+      "max": 758.0
+    },
+    "users": {
+      "n": 30528,
+      "listens_median": 97.0,
+      "listens_q1": 28.0,
+      "listens_q3": 248.0,
+      "listens_max": 46828.0,
+      "versions_median": 71.0,
+      "versions_q1": 22.0,
+      "versions_q3": 171.0,
+      "versions_max": 4745.0
+    }
+  },
+  "seconds": 1
+}

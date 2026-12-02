@@ -1,15 +1,36 @@
-import { useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Plot } from "../components/Plot";
 import { useFindings } from "../hooks/useFindings";
+import { fitChart, NARROW_CHART_PX } from "../lib/chartLayout";
 import type { FigureSpec } from "../lib/types";
+
+/** Width of an element, kept current with a ResizeObserver (0 until measured). */
+function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setWidth(Math.round(el.clientWidth));
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setWidth(Math.round(el.clientWidth)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return { ref, width };
+}
 
 function FigureCard({ f }: { f: FigureSpec }) {
   const [showTable, setShowTable] = useState(false);
+  const { ref, width } = useWidth<HTMLElement>();
+  // Re-fit only when crossing the narrow breakpoint, not on every pixel of a resize.
+  const size = width === 0 ? 0 : width < NARROW_CHART_PX ? 1 : NARROW_CHART_PX;
+  const fit = useMemo(() => fitChart(f.data, f.layout, size), [f, size]);
   return (
-    <figure className="panel fig-card" id={`fig-${f.id}`} data-testid={`figure-${f.id}`}>
+    <figure className="panel fig-card" id={`fig-${f.id}`} data-testid={`figure-${f.id}`} ref={ref}>
       <h3>Figure {f.n}. {f.title}</h3>
       <p className="dim">{f.question}</p>
-      <Plot data={f.data} layout={f.layout} ariaLabel={f.alt} height={380} />
+      <Plot data={fit.data} layout={fit.layout} ariaLabel={f.alt} height={Math.round(380 * fit.heightScale)} />
       <figcaption>
         <p><strong>What it shows:</strong> {f.insight}</p>
         <p><strong>Why this chart:</strong> {f.why}</p>
@@ -197,7 +218,7 @@ export function Findings() {
               </table>
             </div>
           )}
-          <p className="dim">Times are measured in a real browser from clicking to seeing results, including downloading the needed files.</p>
+          <p className="dim">Times are measured in a real browser from clicking to seeing results, including downloading the needed files. Search time includes the 120 ms pause the search box waits after the last keystroke.</p>
         </section>
       )}
 

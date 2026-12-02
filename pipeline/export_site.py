@@ -133,9 +133,13 @@ def main():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(buf)
     log(f"neighbors written ({time.time()-t0:.0f}s)")
+    appearances = s["group_appearances"].fill_null(0).to_numpy()
+    del lists_i, NI, NS, NC, NM, nb, feats_cols, mbids, releases, tags, urls, sgs, arts, sg_dense, art_dense, s
+    import gc
+    gc.collect()
 
-    # ---------------------------------------------------------------- search trie
-    pop = np.log1p(listeners) * 3 + np.log1p(s["group_appearances"].fill_null(0).to_numpy()) + (tiers > 0) * 1.0
+    # ---------------------------------------------------------------- search trie (files are written as they are built)
+    pop = np.log1p(listeners) * 3 + np.log1p(appearances) + (tiers > 0) * 1.0
     keys = []
     tn = [norm_text(t or "", True) for t in titles]
     an = [norm_text(a or "", True) for a in credits]
@@ -148,7 +152,9 @@ def main():
     keys.sort()
     karr = [k for k, _, _ in keys]
     leaves, tops = {}, {}
-    files_l, files_t = [], []
+    n_leaf, n_top = 0, 0
+    (OUT / "search" / "l").mkdir(parents=True, exist_ok=True)
+    (OUT / "search" / "t").mkdir(parents=True, exist_ok=True)
 
     def hit(i, kt):
         y = years[i]
@@ -157,9 +163,11 @@ def main():
 
     import bisect
 
+    TOP_CHAR = chr(0x10FFFF)  # sorts after every code point (U+FFFF does not: rare CJK and other astral characters exceed it)
+
     def span(prefix, lo, hi):
         a = bisect.bisect_left(karr, prefix, lo, hi)
-        b = bisect.bisect_left(karr, prefix + "￿", a, hi)
+        b = bisect.bisect_left(karr, prefix + TOP_CHAR, a, hi)
         return a, b
 
     stack = [("", 0, len(keys))]
@@ -171,9 +179,11 @@ def main():
             pending.append((prefix, lo, hi))
             continue
         if len(prefix) >= 2:
-            sel = sorted(range(lo, hi), key=lambda j: -pop[keys[j][1]])[:TOPN]
-            tops[prefix] = len(files_t)
-            files_t.append([hit(keys[j][1], keys[j][2]) for j in sel])
+            ids_ = np.fromiter((keys[j][1] for j in range(lo, hi)), dtype=np.int64, count=n)
+            sel = (lo + np.argsort(-pop[ids_], kind="stable")[:TOPN]).tolist()
+            tops[prefix] = n_top
+            clean_json({"rows": [hit(keys[j][1], keys[j][2]) for j in sel]}, OUT / "search" / "t" / f"{n_top}.json")
+            n_top += 1
         # children by next character
         j = lo
         children = []
@@ -184,6 +194,8 @@ def main():
                 continue
             c = k[len(prefix)]
             a, b = span(prefix + c, j, hi)
+            if b <= j:  # never loop without progress
+                raise RuntimeError(f"search index: no progress at prefix {prefix + c!r}")
             children.append((prefix + c, a, b))
             j = b
         # pack small consecutive siblings into one leaf file; recurse into big ones
@@ -205,7 +217,7 @@ def main():
             group = item[1]
         else:
             group = [item]
-        fid = len(files_l)
+        fid = n_leaf
         rows = []
         for prefix, lo, hi in group:
             leaves[prefix] = fid
@@ -213,14 +225,11 @@ def main():
             if hi - lo > SEARCH_CAP:  # only at MAXDEPTH: keep the most popular
                 sel = sorted(sel, key=lambda j: -pop[keys[j][1]])[:SEARCH_CAP]
             rows.extend(hit(keys[j][1], keys[j][2]) for j in sel)
-        files_l.append(rows)
-    leaves.pop("", None)
-    for fid, rows in enumerate(files_l):
         clean_json({"rows": rows}, OUT / "search" / "l" / f"{fid}.json")
-    for fid, rows in enumerate(files_t):
-        clean_json({"rows": rows}, OUT / "search" / "t" / f"{fid}.json")
+        n_leaf += 1
+    leaves.pop("", None)
     clean_json({"leaves": leaves, "tops": tops, "maxDepth": MAXDEPTH}, OUT / "search" / "index.json")
-    log(f"search: {len(keys):,} keys, {len(files_l)} leaf files, {len(files_t)} top files ({time.time()-t0:.0f}s)")
+    log(f"search: {len(keys):,} keys, {n_leaf} leaf files, {n_top} top files ({time.time()-t0:.0f}s)")
 
     # ---------------------------------------------------------------- manifest
     feat_audit = json.loads((RESULTS / "audit" / "features_audit.json").read_text())
@@ -241,7 +250,7 @@ def main():
         version="v1", builtUtc=datetime.now(timezone.utc).isoformat(timespec="seconds"), blockSize=BLOCK, nbrBlockSize=NBR_BLOCK, nRecords=N,
         features=fm["features"], keyWeight=fm["keyWeight"], modeWeight=fm["modeWeight"], simTau=round(fm["simTau"], 6), tags=fm["tags"],
         methods=METHODS, examples=examples, window=dict(start=start, end=end, label=f"ListenBrainz, {start} to {end}"),
-        counts=counts, search=dict(files=len(files_l) + len(files_t), cap=SEARCH_CAP),
+        counts=counts, search=dict(files=n_leaf + n_top, cap=SEARCH_CAP),
         model=dict(name=ev.get("test", {}).get("default_model", "hybrid"), K=fm["K"], multiSeedBonus=0.15, coFloor=floor),
     )
     clean_json(manifest, OUT / "manifest.json")

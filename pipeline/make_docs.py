@@ -127,6 +127,8 @@ def data_audit(A):
               ["Malformed MBIDs", n(sum(ab["bad_mbid_rows"].values())), "none found"],
               ["Tempo readings that disagree by > 4% across submissions", n(ab["tempo_disagree_mbids"]) + " recordings", "kept (median), flagged `tempo_disagree`"],
               ["Key readings tied or split across submissions", n(ab["key_tie_or_split_mbids"]) + " recordings", "most common key kept; agreement share stored"],
+              ["Earliest release year after the snapshot (2027)", f"{n(ex.get('future_year_entries'))} served entries",
+               "kept as MusicBrainz lists it (tracks from announced releases); year is not used in ranking"],
           ] + [[f"`{c}` stored at the 16-bit ceiling (65535)", f"{n(v)} recordings ({n(satv.get(c, 0))} served)", "kept; the model clips standardized values at ±4, so their influence is bounded"]
                for c, v in sat.items()]), "",
           "Missing values are never filled with zeros: a missing feature is skipped in distances, and the app shows “unknown”.", ""]
@@ -182,7 +184,8 @@ def results(A):
         ["Measured audio (AcousticBrainz)", n(tc["audio"]), pct(tc["audio"] / fa["served_entries"])],
         ["Co-listening (≥ 5 ListenBrainz listeners)", n(tc["colisten"]), pct(tc["colisten"] / fa["served_entries"])],
         ["Genre tags", n(tc["tags"]), pct(tc["tags"] / fa["served_entries"])],
-        ["Lookup only (cannot seed)", n(tc["lookup_only"]), pct(tc["lookup_only"] / fa["served_entries"])],
+        ["Lookup only (no audio, listeners or tags)", n(tc["lookup_only"]), pct(tc["lookup_only"] / fa["served_entries"])],
+        ["Cannot seed (no neighbor list; includes lookup only)", n(fa["served_entries"] - tc["seedable"]), pct((fa["served_entries"] - tc["seedable"]) / fa["served_entries"])],
         ["Can seed recommendations", n(tc["seedable"]), pct(tc["seedable"] / fa["served_entries"])],
     ]), "", "Tiers overlap: one entry can have audio, co-listening and tags.", ""]
     lm = na["lists_by_method"]
@@ -293,7 +296,11 @@ def results(A):
         if perf.get("runs"):
             L += [table(["Where", "Environment", "Search median (max)", "Recommend, first (max)", "Recommend, repeated", "Test size", "Measured"],
                         [[r["label"], r["environment"], f"{n(r['searchMedianMs'])} ms ({n(r['searchMaxMs'])} ms)", f"{n(r['recColdMedianMs'])} ms ({n(r['recColdMaxMs'])} ms)",
-                          f"{n(r['recWarmMedianMs'])} ms", f"{r['queries']} searches, {r['sets']} favorite sets", r["measuredUtc"][:16].replace("T", " ") + " UTC"] for r in perf["runs"]]), ""]
+                          f"{n(r['recWarmMedianMs'])} ms", f"{r['queries']} searches, {r['sets']} favorite sets", r["measuredUtc"][:16].replace("T", " ") + " UTC"] for r in perf["runs"]]),
+                  "",
+                  "Times run from the click (or the last keystroke) to visible results in a real browser, including downloading the needed files. "
+                  "Search time includes the 120 ms pause the search box waits after the last keystroke. \"First\" is a fresh browser profile; "
+                  "\"repeated\" is the same request again with the files cached.", ""]
 
     L += ["## Deviations from the pre-registered plan", ""]
     dev = [
@@ -339,6 +346,72 @@ def figures(A):
     return "\n".join(L) + "\n"
 
 
+
+def rehearsal(A):
+    fi, ev, snap, pr = A["fi"], A["ev"], A.get("snap") or {}, A["pr"]["rows"]
+    kp = {k["id"]: k for k in fi["kpis"]}
+    models = {m["model"]: m for m in ev["test"]["models"]}
+    d, b, pt = models[ev["test"]["default_model"]], models["M0"], ev["primary_test"]
+    url = PUBLIC_URL
+    seeds = " · ".join(f"“{x['title']}” — {x['artist']}" for x in snap.get("seeds", [])) or "the Electronic & pop demo tracks"
+    first = (snap.get("closest") or [{}])[0]
+    weak = next((r for r in pr if r["query"].startswith("Take Five")), None)
+    L = [GEN, "", "# Rehearsal guide — 7-minute talk, Thursday, December 3, 2026", "",
+         "## Before class", "",
+         "1. **At home, once:** clone the repository and run `bash scripts/quickstart.sh`. Then turn Wi-Fi off and check that "
+         "http://localhost:4173/#/presentation still works. That copy is the offline fallback.",
+         f"2. **30 minutes before:** open the audience view on the projector screen: {url}#/presentation. Open the presenter view on the laptop "
+         f"in the same browser: {url}#/presenter (press P in the audience window). The two windows stay in sync. Press F in the audience window "
+         "for fullscreen.",
+         "3. Check that the footer build stamp shows the deployed commit.",
+         "4. Keep the PDF backup open in another window: [docs/presentation/Music_Explorer_Slides.pdf](presentation/Music_Explorer_Slides.pdf).", "",
+         "## Timing", "",
+         table(["Time", "Slide", "Point to make"], [
+             ["0:00–0:35", "1 The question", "Listener problem and goal; no account needed"],
+             ["0:35–1:25", "2 Catalog", f"One true number: {kp['catalog']['value']} distinct recordings ({kp['seedable']['value']} can seed)"],
+             ["1:25–2:10", "3 What the measurements show", "Read the caption's one pattern"],
+             ["2:10–2:50", "4 How songs are ranked", "Three steps; held-out test vs the popularity baseline"],
+             ["2:50–4:40", "5 Live demo", "The 60-second click sequence below, then an audience song if time allows"],
+             ["4:40–5:35", "6 What variety costs", "Read the two endpoints; say which default and why"],
+             ["5:35–6:20", "7 Limits and what I learned", "AcousticBrainz ended in 2022; self-selected listeners; similarity ≠ enjoyment"],
+             ["6:20–7:00", "8 Questions", "Or recovery time"],
+             ["(backup)", "9 Cached demo", "Only if the live demo can't run (press End)"],
+         ]), "",
+         "## The 60-second demo (slide 5)", "",
+         f"1. Press **Open live demo**. Discover opens with the three demo tracks ({seeds}) and ten results.",
+         f"2. Click result 1" + (f" (“{first.get('title')}” — {first.get('artist')})" if first else "") + " and open **Why this song?**. "
+         "Read out the matched favorite, the evidence, and tempo and key in real units.",
+         "3. Drag **Variety** to the middle and read the **What changed** line: how many songs entered and left, and the artist and similarity numbers.",
+         "4. Tick **Different artists only**. The favorites' artists leave the list.",
+         "5. Press **Explore on the map →** and click a point. The comparison chart shows it next to your favorites.",
+         "6. Press **Return to presentation** in the banner at the top. You're back on slide 5 with the same songs and settings.",
+         "7. Optional, if time allows: **Empty search for your songs**, take a song from the audience, pick it, then press **Find similar songs**.", "",
+         "## If something goes wrong", "",
+         "- **Wi-Fi fails:**",
+         "  - On the laptop, run `cd Music_Explorer_Lab/web && npm run demo`. The same deck opens at http://localhost:4173/#/presentation.",
+         "  - Or press **End** for the cached backup slide.",
+         "  - Or switch to the PDF.",
+         "- **A requested song isn't found:** say that the catalog covers songs with measured audio or open listening data, and that it never swaps in a "
+         "different song with the same name. Try another song by the same artist; the app offers usable alternatives.",
+         "- **The first search is slow:** the first query downloads a small index file. Wait two or three seconds.", "",
+         "## Keys (audience or presenter window)", "",
+         "→, Space or Page Down: next · ← or Page Up: back · Home: first slide · End: last slide (backup) · Esc: overview · "
+         "F: fullscreen · P: presenter window. Slide keys are ignored while you type in a text box.", "",
+         "## Likely questions, answered from the results", "",
+         f"- **How big is the catalog?** {kp['catalog']['value']} distinct recordings, versions counted once; {kp['seedable']['value']} can seed recommendations.",
+         f"- **Does it work?** On held-out listening, the default ({d['label']}) put {pct(d['recall'], 2)} of listeners' next new songs in its top 10, "
+         f"against {pct(b['recall'], 2)} for the popularity baseline. The pre-registered test gives p = {pt['p_value']:.3f}"
+         + (" (significant)." if pt["p_value"] < 0.05 else ", so the difference is not statistically significant.") + " Peer usability testing is still pending.",
+         "- **Why not Spotify?** Its developer terms forbid using its content to train models, and its audio-features endpoints are closed to new apps. "
+         "The app doesn't need an account at all.",
+         "- **Why do new songs work differently?** AcousticBrainz stopped measuring in 2022. Newer songs are matched through co-listening, and the app labels that.",
+     ]
+    if weak:
+        L += [f"- **A weak spot?** “Take Five” gets co-listening neighbors such as {', '.join((weak.get('top3') or [])[:2])}. "
+              "These are songs a few of the same listeners played, not jazz. Co-listening from a small, self-selected group can be noisy."]
+    return "\n".join(L) + "\n"
+
+
 def readme_block(A):
     fa, ev, lb, fi = A["fa"], A["ev"], A["lb"], A["fi"]
     pt = ev["primary_test"]
@@ -363,17 +436,18 @@ def main():
          "fa": j("audit/features_audit.json"), "na": j("audit/neighbors_audit.json"), "ta": j("audit/tables_audit.json"),
          "mbc": j("audit/mb_core_extract.json", {}), "mbd": j("audit/mb_derived_extract.json", {}), "ev": j("eval/evaluation.json"),
          "ev1": j("eval/evaluation_run1_with_placeholders.json"), "fi": j("findings.json"), "pr": j("probes.json", {"rows": []}),
-         "exv": j("examples_verified.json", [])}
+         "exv": j("examples_verified.json", []), "snap": j("demo_snapshot.json", {})}
     (DOCS / "data-audit.md").write_text(data_audit(A))
     (DOCS / "results.md").write_text(results(A))
     (DOCS / "figures.md").write_text(figures(A))
+    (DOCS / "rehearsal.md").write_text(rehearsal(A))
     rp = ROOT / "README.md"
     if rp.exists():
         t = rp.read_text()
         new = re.sub(r"(<!-- numbers:start -->\n).*?(\n<!-- numbers:end -->)", lambda m: m.group(1) + readme_block(A) + m.group(2), t, flags=re.S)
         if new != t:
             rp.write_text(new)
-    log("wrote docs/data-audit.md, docs/results.md, docs/figures.md" + (" and the README numbers block" if rp.exists() else ""))
+    log("wrote docs/data-audit.md, docs/results.md, docs/figures.md, docs/rehearsal.md" + (" and the README numbers block" if rp.exists() else ""))
     _ = PUBLIC_URL
 
 
